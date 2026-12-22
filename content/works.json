@@ -10,20 +10,6 @@
   ],
   "works": [
     {
-      "id": "images",
-      "title": "Images",
-      "series": "Other",
-      "year": 2026,
-      "medium": "Oil on panel",
-      "size": "",
-      "forSale": false,
-      "sold": true,
-      "price": null,
-      "image": "images.jpg",
-      "width": 225,
-      "height": 225
-    },
-    {
       "id": "sather-gate-noon",
       "title": "Sather Gate, Noon",
       "series": "Landscapes",
