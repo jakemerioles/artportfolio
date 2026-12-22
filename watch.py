@@ -1,6 +1,7 @@
 """Keep dist current for VS Code Live Server without restarting the server."""
 import runpy
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -15,6 +16,19 @@ def snapshot(folder):
 
 
 def watch():
+    # The desktop launcher and VS Code folder-open task can start together.
+    if sys.platform == "win32":
+        import ctypes
+        import hashlib
+        key = hashlib.sha256(str(ROOT).lower().encode()).hexdigest()
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.CreateMutexW.restype = ctypes.c_void_p
+        mutex = kernel.CreateMutexW(None, False, "Local\\GalleryWatch-" + key)
+        if not mutex:
+            raise ctypes.WinError(ctypes.get_last_error())
+        if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+            print("Gallery watcher already running.")
+            return
     DIST.mkdir(exist_ok=True)
     output = DIST / "assets"
     previous = snapshot(output)

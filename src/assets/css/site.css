@@ -230,14 +230,15 @@ button, input, textarea { font: inherit; color: inherit; }
 .selected .section-head, .series-cards-wrap .section-head { margin-left: var(--gutter); margin-right: var(--gutter); }
 
 .statement {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(1.5rem, 5vw, 5rem); align-items: center;
-  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
+  display: grid; grid-template-columns: minmax(0, 17fr) minmax(0, 38fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  max-width: 59rem; margin: 0 auto;
+  width: calc(100% - 2 * var(--gutter));
+  padding-block: clamp(3rem, 7vw, 6rem);
 }
-.statement-portrait { aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper-deep); }
-.statement-portrait img { width: 100%; height: 100%; object-fit: cover; }
-.statement-text { max-width: 38rem; }
-.statement p { font-size: clamp(1.35rem, 2.4vw, 1.9rem); line-height: 1.45; margin-bottom: 2.2rem; }
+.statement-portrait { position: relative; background: var(--paper-deep); }
+.statement-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.statement p { font-size: clamp(1.35rem, 2.4vw, 1.9rem); line-height: 1.45; margin-bottom: 1.6rem; text-wrap: pretty; }
 
 /* six series as tiles, name centred on the picture so it reads without hover */
 .series-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); padding: 0 var(--gutter); }
@@ -293,58 +294,28 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* ---------- artist ---------- */
 
+.artist, .features { width: min(86%, 62rem); margin-inline: auto; }
 .artist {
-  display: grid; grid-template-columns: 46fr 54fr; align-items: center; gap: 4%;
-  width: min(86%, 84rem); margin: 0 auto; padding: 5vw 0 7vw;
+  display: grid; grid-template-columns: 1.35fr 1fr; align-items: center;
+  gap: clamp(2rem, 7vw, 6rem); padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3rem, 7vw, 6rem);
 }
-.artist-text { animation: rise 600ms ease-out; }
-.artist-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .18em; }
-.artist-text h1 {
-  position: relative; width: fit-content; margin: 1.2rem 0 2.6rem;
-  font-size: clamp(3.5rem, 7.1vw, 7rem); font-style: italic; letter-spacing: -.055em;
-}
-.artist-text h1 svg { position: absolute; right: 0; bottom: -.12em; width: 44%; fill: #8782bc; }
-.artist-text p:not(.artist-label) { max-width: 35ch; margin-top: 1em; font-size: clamp(1.2rem, 1.7vw, 1.65rem); }
-.artist-links { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2.3rem; }
-.artist-links span { display: inline-block; font-size: 1rem; transition: transform .25s ease; }
-.artist-links a:hover span { transform: translateX(.25rem); }
-
-.artist-photos { position: relative; aspect-ratio: 1; animation: fade .75s ease; }
-.artist-portrait, .artist-print {
-  position: absolute; padding: 2%; background: #fffcf5;
-  box-shadow: 0 2px 5px #3528131a, 0 12px 28px #35281317;
-}
-.artist-portrait { inset: 2% 5% 6% 20%; transform: rotate(4deg); }
-.artist-portrait::before {
-  content: ""; position: absolute; top: -3%; left: 30%; width: 37%; height: 8%;
-  transform: rotate(-9deg); background: #e6d8afd9;
-  clip-path: polygon(0 0, 100% 0, 98% 27%, 100% 55%, 98% 70%, 100% 100%, 0 100%, 2% 68%, 0 44%, 2% 25%);
-}
-.artist-portrait img { width: 100%; height: 100%; object-fit: cover; }
-.artist-print { left: 0; bottom: 0; width: 45%; transform: rotate(-10deg); transition: transform .4s ease; }
-.artist-print img { width: 100%; }
-.artist-print:is(:hover,:focus-visible) { transform: translateY(-4%) rotate(-5deg); }
-.artist-sun {
-  position: absolute; width: 23%; right: -5%; top: 4%; fill: none;
-  stroke: #efb939; stroke-width: 4; stroke-linecap: round; pointer-events: none;
-}
-@media (max-width: 900px) {
-  .artist { gap: 3rem; padding: 3rem 0 4rem; }
-  .artist-photos { width: min(94%, 30rem); margin: auto; }
-  .artist-text { margin: auto; }
-}
-@media (max-width: 480px) {
+.artist-text h1 { font-size: clamp(3rem, 5.4vw, 4.75rem); font-style: italic; letter-spacing: -.045em; }
+.artist-text p { margin-top: 1.2rem; font-size: clamp(1.15rem, 1.6vw, 1.4rem); text-wrap: pretty; }
+.artist-links { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin-top: 2rem; }
+.artist-portrait { width: 100%; aspect-ratio: 9 / 10; object-fit: cover; }
+@media (max-width: 720px) {
+  .artist, .features { width: min(90%, 30rem); }
+  .artist { grid-template-columns: 1fr; }
+  .artist-portrait { aspect-ratio: 5 / 4; }
   .artist-links { gap: 1rem; }
-  .artist-links a { font-size: .68rem; }
-  .artist-text h1 { font-size: 15vw; margin-bottom: 1.6rem; }
+  .artist-links a { font-size: .7rem; }
 }
 
 .features {
-  width: min(86%, 84rem); margin: 0 auto clamp(3rem, 6vw, 6rem);
   scroll-margin-top: calc(var(--header-h) + 1rem);
 }
 .features h2 {
-  font-size: clamp(2rem, 4vw, 4rem); letter-spacing: -.035em;
+  font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.035em;
   padding-bottom: 1rem; border-bottom: 1px solid var(--line);
 }
 .feature-list li > * {
@@ -352,7 +323,7 @@ button, input, textarea { font: inherit; color: inherit; }
   align-items: baseline; padding: 1.25rem 0; border-bottom: 1px solid var(--line);
   text-decoration: none; line-height: 1.35;
 }
-.feat-title { font-size: clamp(1.15rem, 1.6vw, 1.5rem); text-wrap: pretty; }
+.feat-title { font-size: clamp(1.1rem, 1.4vw, 1.25rem); text-wrap: pretty; }
 .feat-where, .feat-year { font-size: 1rem; color: var(--muted); }
 .feat-arrow { text-align: right; transition: transform .25s ease; }
 .feature-list a:is(:hover, :focus-visible) .feat-arrow { transform: translate(2px, -2px); }
@@ -504,7 +475,9 @@ html:has(.lightbox[open]) {
   .site-nav.is-open { display: flex; }
   .site-nav a::after { display: none; }
   .site-nav a { padding: 0.9rem 0; background: none; border-bottom: 1px solid var(--line); }
-  .artist, .statement { grid-template-columns: 1fr; }
+  .statement { grid-template-columns: 1fr; }
+  .statement { max-width: 28rem; text-align: center; }
+  .statement-portrait { width: min(75%, 16rem); aspect-ratio: 1; justify-self: center; }
   .series-card-text { gap: 0.5rem; padding: 0.5rem; }
   .series-card-name { font-size: 1.35rem; }
   .series-card-count { padding: 0.35rem 0.6rem; font-size: 0.66rem; }
