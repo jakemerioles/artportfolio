@@ -5,29 +5,9 @@
   "description": "Oil paintings by Jake Merioles.",
   "statement": "I paint outdoors, mostly in oil, mostly around the Bay. The paintings are small and quick: an hour or two of light before it changes. I am after colour more than detail. The lavender in a shadow, the yellow a tree turns late in the afternoon.",
   "bio": [
-    "Placeholder bio. A few sentences about Jake: where he is from, where he studied, and how he came to painting.",
-    "A second paragraph for what he is working on now, where he paints, and what he is looking for when he sets up the easel."
+    "Hi, I’m Jake."
   ],
-  "features": [
-    {
-      "title": "Feature, exhibition or press mention",
-      "where": "Venue or publication",
-      "year": "Year",
-      "url": ""
-    },
-    {
-      "title": "Feature, exhibition or press mention",
-      "where": "Venue or publication",
-      "year": "Year",
-      "url": ""
-    },
-    {
-      "title": "Feature, exhibition or press mention",
-      "where": "Venue or publication",
-      "year": "Year",
-      "url": ""
-    }
-  ],
+  "features": [],
   "contact": {
     "email": "you@example.com",
     "phone": "(000) 000-0000",
@@ -66,7 +46,7 @@
       "image": "works/golden-gate-south-tower-sm.jpg"
     },
     {
-      "label": "Photodump",
+      "label": "Photo Dump",
       "note": "Lately, in pictures",
       "href": "photodump.html",
       "image": "journal/01.jpg"

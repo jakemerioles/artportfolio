@@ -23,10 +23,10 @@ series_names = catalog["series"]
 by_id = {w["id"]: w for w in works}
 
 NAV = [
-    ("portfolio.html", "Portfolio"),
+    ("gallery.html", "Gallery"),
     ("shop.html", "Shop"),
     ("artist.html", "Artist"),
-    ("photodump.html", "Photodump"),
+    ("photodump.html", "Photo Dump"),
     ("contact.html", "Contact"),
 ]
 
@@ -97,7 +97,7 @@ def page_home():
         else:
             picture, count = "", "Coming soon"
         tiles.append(
-            f'<a class="series-card{"" if group else " is-empty"}" href="portfolio.html#{slug(s)}">{picture}'
+            f'<a class="series-card{"" if group else " is-empty"}" href="gallery.html#{slug(s)}">{picture}'
             f'<span class="series-card-text"><span class="series-card-name">{e(s)}</span>'
             f'<span class="series-card-count">{count}</span></span></a>'
         )
@@ -115,7 +115,7 @@ def page_home():
     )
 
 
-def page_portfolio():
+def page_gallery():
     tabs, sections = [], []
     for s in series_names:
         group = [w for w in works if w["series"] == s]
@@ -138,6 +138,12 @@ def page_shop():
 
 def page_artist():
     p = site["portrait"]
+    bio = site["bio"]
+    photos = "".join(
+        f'<figure><img src="assets/img/journal/{e(j["image"])}" loading="lazy" '
+        f'alt="{e(j["caption"])}"><figcaption>{e(j["caption"])}</figcaption></figure>'
+        for j in site["journal"][:4]
+    )
     feats = []
     for f in site["features"]:
         title = f'<a href="{e(f["url"])}">{e(f["title"])}</a>' if f.get("url") else e(f["title"])
@@ -145,7 +151,10 @@ def page_artist():
                      f'<span class="feat-year">{e(f["year"])}</span></li>')
     return dict(
         portrait=p["image"], portrait_position=p["position"], portrait_alt=e(p["alt"]),
-        bio="".join(f"<p>{e(x)}</p>" for x in site["bio"]), features="".join(feats),
+        greeting=e(bio[0] if bio else site["name"]), statement=e(site["statement"]),
+        bio="".join(f"<p>{e(x)}</p>" for x in bio[1:]), photos=photos,
+        features=('<section class="features"><h2>Featured</h2><ul class="feature-list">'
+                  + "".join(feats) + "</ul></section>") if feats else "",
     )
 
 
@@ -160,10 +169,10 @@ def page_photodump():
 
 PAGES = {
     "index.html": ("", page_home, "home"),
-    "portfolio.html": ("Portfolio", page_portfolio, ""),
+    "gallery.html": ("Gallery", page_gallery, ""),
     "shop.html": ("Shop", page_shop, ""),
     "artist.html": ("Artist", page_artist, ""),
-    "photodump.html": ("Photodump", page_photodump, ""),
+    "photodump.html": ("Photo Dump", page_photodump, ""),
     "contact.html": ("Contact", lambda: {}, ""),
     "404.html": ("Page not found", lambda: {}, ""),
 }
@@ -206,6 +215,14 @@ def render_pages(preview=False):
         target = DIST / filename
         if not preview or not target.exists() or target.read_text(encoding="utf-8") != html:
             target.write_text(html, encoding="utf-8")
+    # Keep bookmarks to individual series working on both Live Server and nginx.
+    legacy = DIST / "portfolio.html"
+    redirect = """<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Gallery</title>
+<script>location.replace("gallery.html" + location.search + location.hash)</script>
+<a href="gallery.html">View gallery</a></html>"""
+    if not legacy.exists() or legacy.read_text(encoding="utf-8") != redirect:
+        legacy.write_text(redirect, encoding="utf-8")
     print(f"Built {len(PAGES)} pages, {len(works)} works -> {DIST}")
 
 

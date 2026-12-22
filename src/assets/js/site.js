@@ -1,5 +1,5 @@
 // Small, dependency-free behaviour. Every page works without it;
-// this adds the hero fade, portfolio tabs, the lightbox and the contact form.
+// this adds the hero fade, gallery tabs, the lightbox and the contact form.
 
 document.documentElement.classList.add("js");
 
@@ -38,7 +38,7 @@ if (hero) {
   update();
 }
 
-/* ---- portfolio: one series at a time, chosen by the tabs or the URL hash ---- */
+/* ---- gallery: one series at a time, chosen by the tabs or the URL hash ---- */
 const tabs = $$(".tabs a");
 if (tabs.length) {
   const sections = $$(".series");
@@ -62,18 +62,51 @@ const dialog = $(".lightbox");
 const dataEl = $("#works-data");
 if (dialog && dataEl && typeof dialog.showModal === "function") {
   const works = JSON.parse(dataEl.textContent);
-  const img = $(".lb-image img", dialog);
+  const stage = $(".lb-image", dialog);
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const inquire = $(".lb-inquire", dialog);
   let order = [];
   let index = 0;
 
-  const draw = () => {
+  let revision = 0;
+  const draw = async () => {
+    const request = ++revision;
     const id = order[index];
     const w = works[id];
+    const img = new Image();
     img.src = `assets/img/works/${w.image}`;
     img.width = w.width;
     img.height = w.height;
     img.alt = w.title;
+    if (dialog.open) {
+      // Leave the current painting in place while the next image loads.
+      try {
+        await img.decode();
+      } catch {
+        if (request !== revision || !dialog.open) return;
+        img.src = img.src.replace(/\.jpg$/, "-sm.jpg");
+        try { await img.decode(); } catch { return; }
+      }
+      if (request !== revision || !dialog.open) return;
+    }
+    dialog.style.setProperty("--natural-width", w.width + "px");
+    dialog.style.setProperty("--painting-ratio", w.width / w.height);
+    const layer = document.createElement("div");
+    layer.className = "lb-layer";
+    layer.append(img);
+    if (dialog.open && !reducedMotion.matches && layer.animate) {
+      // Fade both images so the edges of a wider painting disappear gradually.
+      const previous = stage.lastElementChild;
+      previous.setAttribute("aria-hidden", "true");
+      stage.append(layer);
+      const timing = { duration: 360, easing: "ease-in-out" };
+      const fade = previous.animate({ opacity: [getComputedStyle(previous).opacity, 0] },
+        { ...timing, fill: "forwards" });
+      fade.onfinish = () => previous.remove();
+      layer.animate({ opacity: [0, 1] }, timing);
+    } else {
+      stage.replaceChildren(layer);
+    }
     $(".lb-title", dialog).textContent = w.title;
     $(".lb-meta", dialog).textContent = w.meta;
     $(".lb-series", dialog).textContent = w.series;
@@ -108,7 +141,7 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
   });
   // a click on the empty paper around the painting closes it
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog || event.target.classList.contains("lb-figure") || event.target.classList.contains("lb-image")) {
+    if (event.target === dialog || event.target.matches(".lb-figure, .lb-image, .lb-layer")) {
       dialog.close();
     }
   });

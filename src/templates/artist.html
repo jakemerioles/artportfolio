@@ -1,17 +1,35 @@
-<header class="page-head">
-  <h1>Artist</h1>
-</header>
 <section class="artist">
-  <div class="artist-portrait">
-    <img src="assets/img/{{portrait}}" alt="{{portrait_alt}}" style="object-position: {{portrait_position}}">
-  </div>
   <div class="artist-text">
-    <h2>{{name}}</h2>
+    <p class="artist-label">About the artist</p>
+    <h1>{{greeting}}
+      <svg viewBox="0 0 200 20" aria-hidden="true">
+        <path d="M2 13Q86 -7 198 8Q83 6 19 19L27 14Z"/>
+      </svg>
+    </h1>
+    <p>{{statement}}</p>
     {{bio}}
-    <a class="text-link" href="contact.html">Get in touch</a>
+    <div class="artist-links">
+      <a class="text-link" href="gallery.html">View paintings <span aria-hidden="true">→</span></a>
+      <a class="text-link" href="contact.html">Get in touch <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="artist-photos">
+    <div class="artist-portrait">
+      <img src="assets/img/{{portrait}}" alt="{{portrait_alt}}" style="object-position: {{portrait_position}}">
+    </div>
+    <a class="artist-print" href="gallery.html#landscapes">
+      <img src="assets/img/works/coastline-sm.jpg" alt="Coastline, from the Landscapes series">
+    </a>
+    <svg class="artist-sun" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M78 57C82 84 43 93 36 65S70 26 79 53C85 73 55 90 42 69S58 32 74 49M58 28L54 4M75 30L86 10M87 43L110 32M94 60L115 64M84 80L101 96M67 92L71 114M47 92L39 111M31 79L12 92M24 61L4 59M30 42L12 28M41 29L31 12"/>
+    </svg>
   </div>
 </section>
-<section class="features">
-  <h2>Featured</h2>
-  <ul class="feature-list">{{features}}</ul>
+<section class="artist-journal">
+  <header class="section-head">
+    <h2>Off the easel</h2>
+    <a class="text-link" href="photodump.html">All photos <span aria-hidden="true">→</span></a>
+  </header>
+  <div class="artist-snapshots">{{photos}}</div>
 </section>
+{{features}}
