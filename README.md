@@ -44,6 +44,11 @@ themselves. After
 changing any of those three files, run `./deploy.sh` to install them on the
 NAS. The Cloudflare tunnel token stays on the NAS in `.env` beside them.
 
+`nas-firewall.sh` keeps the containers from reaching the NAS's own services and
+the home network. It needs root, so DSM Task Scheduler runs it as root every
+five minutes (the rules do not survive a reboot). To apply it by hand:
+`ssh -t nas sudo /volume1/docker/artportfolio/nas-firewall.sh`.
+
 ## Dashboard
 
 `https://admin.jakemerioles.com` is for looking after the site: add, replace,

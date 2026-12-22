@@ -14,3 +14,4 @@ nas-update.sh
 docker-compose.yml
 admin/
 nas-watch.sh
+nas-firewall.sh
