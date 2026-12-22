@@ -226,7 +226,13 @@ button, input, textarea { font: inherit; color: inherit; }
 
 .after-hero { position: relative; z-index: 1; background: var(--paper); }
 
-.selected { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+.selected {
+  width: 90%; margin-inline: auto;
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (max-width: 640px) {
+  .selected { width: 96%; }
+}
 .selected .section-head, .series-cards-wrap .section-head { margin-left: var(--gutter); margin-right: var(--gutter); }
 
 .statement {
@@ -236,7 +242,7 @@ button, input, textarea { font: inherit; color: inherit; }
   width: calc(100% - 2 * var(--gutter));
   padding-block: clamp(3rem, 7vw, 6rem);
 }
-.statement-portrait { position: relative; background: var(--paper-deep); }
+.statement-portrait { position: relative; background: var(--paper-deep); border-radius: .75rem; overflow: hidden; }
 .statement-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .statement p { font-size: clamp(1.35rem, 2.4vw, 1.9rem); line-height: 1.45; margin-bottom: 1.6rem; text-wrap: pretty; }
 
@@ -302,7 +308,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .artist-text h1 { font-size: clamp(3rem, 5.4vw, 4.75rem); font-style: italic; letter-spacing: -.045em; }
 .artist-text p { margin-top: 1.2rem; font-size: clamp(1.15rem, 1.6vw, 1.4rem); text-wrap: pretty; }
 .artist-links { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin-top: 2rem; }
-.artist-portrait { width: 100%; aspect-ratio: 9 / 10; object-fit: cover; }
+.artist-portrait { width: 100%; aspect-ratio: 9 / 10; object-fit: cover; border-radius: .75rem; }
 @media (max-width: 720px) {
   .artist, .features { width: min(90%, 30rem); }
   .artist { grid-template-columns: 1fr; }
@@ -445,7 +451,8 @@ html:has(.lightbox[open]) {
 .lb-prev:hover, .lb-next:hover { color: var(--muted); }
 .lb-prev { left: var(--gutter); }
 .lb-next { left: calc(var(--gutter) + 3.25rem); }
-.lb-close:is(:hover, :focus-visible) { border-color: var(--ink); background: var(--butter); }
+.lb-close:is(:hover, :focus-visible),
+.lb-inquire:is(:hover, :focus-visible) { border-color: var(--ink); background: #ded8cc; }
 
 /* ---------- smaller screens ---------- */
 
@@ -477,7 +484,8 @@ html:has(.lightbox[open]) {
   .site-nav a { padding: 0.9rem 0; background: none; border-bottom: 1px solid var(--line); }
   .statement { grid-template-columns: 1fr; }
   .statement { max-width: 28rem; text-align: center; }
-  .statement-portrait { width: min(75%, 16rem); aspect-ratio: 1; justify-self: center; }
+  .artist-portrait { width: min(75%, 17rem); justify-self: center; }
+  .statement-portrait { width: min(60%, 13rem); aspect-ratio: 1; justify-self: center; }
   .series-card-text { gap: 0.5rem; padding: 0.5rem; }
   .series-card-name { font-size: 1.35rem; }
   .series-card-count { padding: 0.35rem 0.6rem; font-size: 0.66rem; }

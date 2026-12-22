@@ -127,8 +127,14 @@ def page_gallery():
 
 
 def page_shop():
-    group = [w for w in works if w.get("forSale")]
-    return dict(grid="".join(tile(w, shop=True) for w in group), count=len(group))
+    def listing(prints):
+        group = [w for w in works if w.get("forSale") and w.get("isPrint", False) == prints]
+        if not group:
+            kind = "prints" if prints else "originals"
+            return f'<p class="empty">No {kind} are available right now.</p>'
+        return '<div class="grid grid-shop">' + "".join(tile(w, shop=True) for w in group) + "</div>"
+
+    return dict(originals=listing(False), prints=listing(True))
 
 
 def page_artist():
@@ -191,7 +197,7 @@ def render_pages(preview=False):
     common = dict(name=e(site["name"]), tagline=e(site["tagline"]), year=date.today().year, **contact_bits())
     lightbox_data = json.dumps(
         {w["id"]: {k: w[k] for k in ("title", "series", "image", "width", "height", "forSale", "sold")}
-         | {"meta": meta_line(w), "price": price(w)} for w in works},
+         | {"meta": meta_line(w), "price": price(w), "isPrint": w.get("isPrint", False)} for w in works},
         ensure_ascii=False,
     ).replace("</", "<\\/")
     for filename, (title, build, body_class) in PAGES.items():

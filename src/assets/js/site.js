@@ -38,7 +38,7 @@ if (hero) {
   update();
 }
 
-/* ---- gallery: one series at a time, chosen by the tabs or the URL hash ---- */
+/* ---- gallery and shop: one section at a time ---- */
 const tabs = $$(".tabs a");
 if (tabs.length) {
   const sections = $$(".series");
@@ -46,7 +46,11 @@ if (tabs.length) {
     const wanted = decodeURIComponent(location.hash.slice(1));
     const name = sections.some((s) => s.id === wanted) ? wanted : sections[0].id;
     sections.forEach((s) => { s.hidden = s.id !== name; });
-    tabs.forEach((a) => a.classList.toggle("is-active", a.dataset.series === name));
+    tabs.forEach((a) => {
+      const active = a.dataset.series === name;
+      a.classList.toggle("is-active", active);
+      a.setAttribute("aria-current", active ? "location" : "false");
+    });
   };
   tabs.forEach((a) => a.addEventListener("click", (event) => {
     event.preventDefault();
@@ -112,6 +116,7 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
     $(".lb-series", dialog).textContent = w.series;
     $(".lb-price", dialog).textContent = w.forSale ? w.price : "";
     inquire.hidden = !w.forSale || w.sold;
+    inquire.textContent = w.isPrint ? "Inquire about this print" : "Inquire about this painting";
     inquire.href = `contact.html?work=${encodeURIComponent(id)}`;
     const many = order.length > 1;
     $(".lb-prev", dialog).hidden = !many;

@@ -210,7 +210,7 @@ def clean_catalog(catalog, note):
         price = w.get("price")
         if price is not None:
             price = whole(price, 0, 10_000_000, "price")
-        if not isinstance(w.get("forSale"), bool) or not isinstance(w.get("sold"), bool):
+        if not all(isinstance(flag, bool) for flag in (w.get("forSale"), w.get("sold"), w.get("isPrint", False))):
             raise Invalid("work flags")
         out.append({
             "id": wid,
@@ -220,6 +220,7 @@ def clean_catalog(catalog, note):
             "medium": text(w.get("medium"), 80, "medium"),
             "size": None if w.get("size") is None else text(w["size"], 40, "size"),
             "forSale": w["forSale"],
+            **({"isPrint": True} if w.get("isPrint") else {}),
             "sold": w["sold"],
             "price": price,
             "image": image,

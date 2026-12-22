@@ -369,6 +369,7 @@ function editWork(work) {
     ),
     h("div", { class: "checks" },
       check("For sale", work.forSale, (on) => { work.forSale = on; touched(); }),
+      check("Print", !!work.isPrint, (on) => { work.isPrint = on; touched(); }),
       check("Sold", work.sold, (on) => { work.sold = on; touched(); }),
       check("Featured", site.featured.includes(work.id), (on) => {
         site.featured = site.featured.filter((id) => id !== work.id);
