@@ -1,0 +1,10 @@
+# Start:     docker compose up -d --build
+# Stop:      docker compose down
+# The site is served at http://localhost:8080 (set PORT to change it).
+services:
+  web:
+    build: .
+    image: artportfolio
+    ports:
+      - "${PORT:-8080}:80"
+    restart: unless-stopped

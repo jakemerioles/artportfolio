@@ -1,0 +1,125 @@
+{
+  "_note": "Everything here is editable placeholder copy. Run `python3 build.py` (or rebuild the container) after changing it.",
+  "name": "Jake Merioles",
+  "tagline": "Paintings",
+  "description": "Oil paintings by Jake Merioles.",
+  "statement": "I paint outdoors, mostly in oil, mostly around the Bay. The paintings are small and quick: an hour or two of light before it changes. I am after colour more than detail. The lavender in a shadow, the yellow a tree turns late in the afternoon.",
+  "bio": [
+    "Placeholder bio. A few sentences about Jake: where he is from, where he studied, and how he came to painting.",
+    "A second paragraph for what he is working on now, where he paints, and what he is looking for when he sets up the easel."
+  ],
+  "features": [
+    {
+      "title": "Feature, exhibition or press mention",
+      "where": "Venue or publication",
+      "year": "Year",
+      "url": ""
+    },
+    {
+      "title": "Feature, exhibition or press mention",
+      "where": "Venue or publication",
+      "year": "Year",
+      "url": ""
+    },
+    {
+      "title": "Feature, exhibition or press mention",
+      "where": "Venue or publication",
+      "year": "Year",
+      "url": ""
+    }
+  ],
+  "contact": {
+    "email": "you@example.com",
+    "phone": "(000) 000-0000",
+    "instagram": {
+      "handle": "@yourhandle",
+      "url": "https://www.instagram.com/"
+    },
+    "linkedin": {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/"
+    }
+  },
+  "hero": {
+    "image": "last-light-hero.jpg",
+    "work": "last-light",
+    "position": "50% 62%"
+  },
+  "featured": [
+    "sather-gate-noon",
+    "stair-and-arch",
+    "campus-under-cloud",
+    "path-through-blue",
+    "campanile-clouds",
+    "coastline"
+  ],
+  "portrait": {
+    "image": "works/you-matter.jpg",
+    "position": "50% 88%",
+    "alt": "Jake in front of the You Matter mural"
+  },
+  "cards": [
+    {
+      "label": "Shop",
+      "note": "Paintings available now",
+      "href": "shop.html",
+      "image": "works/golden-gate-south-tower-sm.jpg"
+    },
+    {
+      "label": "Photodump",
+      "note": "Lately, in pictures",
+      "href": "photodump.html",
+      "image": "journal/01.jpg"
+    },
+    {
+      "label": "Contact",
+      "note": "Paintings, commissions, murals",
+      "href": "contact.html",
+      "image": "works/shaded-walk-sm.jpg"
+    }
+  ],
+  "journal": [
+    {
+      "image": "01.jpg",
+      "caption": "Finished piece, out in the yard",
+      "width": 975,
+      "height": 1300
+    },
+    {
+      "image": "02.jpg",
+      "caption": "Mural day with the whole crew",
+      "width": 975,
+      "height": 1300
+    },
+    {
+      "image": "03.jpg",
+      "caption": "Up close",
+      "width": 975,
+      "height": 1300
+    },
+    {
+      "image": "04.jpg",
+      "caption": "The hoodie, printed",
+      "width": 1004,
+      "height": 1300
+    },
+    {
+      "image": "05.jpg",
+      "caption": "Evening light",
+      "width": 975,
+      "height": 1300
+    },
+    {
+      "image": "06.jpg",
+      "caption": "First print back from the shop",
+      "width": 975,
+      "height": 1300
+    },
+    {
+      "image": "07.jpg",
+      "caption": "Detail",
+      "width": 975,
+      "height": 1300
+    }
+  ]
+}

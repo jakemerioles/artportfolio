@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Builds the static site into dist/. Standard library only.
+
+    python3 build.py
+
+Content lives in content/site.json and content/works.json.
+"""
+import hashlib
+import json
+import shutil
+from datetime import date
+from html import escape as e
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SRC = ROOT / "src"
+DIST = ROOT / "dist"
+
+site = json.loads((ROOT / "content/site.json").read_text())
+catalog = json.loads((ROOT / "content/works.json").read_text())
+works = catalog["works"]
+series_names = catalog["series"]
+by_id = {w["id"]: w for w in works}
+
+NAV = [
+    ("portfolio.html", "Portfolio"),
+    ("shop.html", "Shop"),
+    ("artist.html", "Artist"),
+    ("photodump.html", "Photodump"),
+    ("contact.html", "Contact"),
+]
+
+
+def slug(text):
+    return text.lower().replace(" ", "-")
+
+
+def price(w):
+    if w.get("sold"):
+        return "Sold"
+    if w.get("price"):
+        return f"${w['price']:,}"
+    return ""
+
+
+def meta_line(w):
+    return " · ".join(str(x) for x in (w.get("medium"), w.get("size"), w.get("year")) if x)
+
+
+def tile(w, shop=False):
+    """One painting in a grid. Links to the full image, so it works without JS."""
+    small = w["image"].replace(".jpg", "-sm.jpg")
+    lines = [f'<span class="cap-title">{e(w["title"])}</span>']
+    if shop:
+        lines.append(f'<span class="cap-meta">{e(meta_line(w))}</span>')
+        lines.append(f'<span class="cap-price">{e(price(w))}</span>')
+    else:
+        lines.append(f'<span class="cap-meta">{e(str(w["year"]))}</span>')
+    return (
+        f'<a class="work" href="assets/img/works/{w["image"]}" data-work="{w["id"]}">'
+        f'<img src="assets/img/works/{small}" width="{w["width"]}" height="{w["height"]}" '
+        f'loading="lazy" alt="{e(w["title"])}, {e(w["medium"].lower())}">'
+        f'<span class="cap">{"".join(lines)}</span></a>'
+    )
+
+
+def render(text, **ctx):
+    for key, value in ctx.items():
+        text = text.replace("{{" + key + "}}", str(value))
+    return text
+
+
+def contact_bits():
+    c = site["contact"]
+    return {
+        "email": e(c["email"]),
+        "phone": e(c["phone"]),
+        "phone_href": "".join(ch for ch in c["phone"] if ch.isdigit() or ch == "+"),
+        "instagram": e(c["instagram"]["handle"]),
+        "instagram_url": e(c["instagram"]["url"]),
+        "linkedin": e(c["linkedin"]["label"]),
+        "linkedin_url": e(c["linkedin"]["url"]),
+    }
+
+
+def page_home():
+    hero = site["hero"]
+    featured = "".join(tile(by_id[i]) for i in site["featured"])
+    tiles = []
+    for s in series_names:
+        group = [w for w in works if w["series"] == s]
+        if group:
+            cover = group[0]
+            picture = (f'<img src="assets/img/works/{cover["image"].replace(".jpg", "-sm.jpg")}" '
+                       f'loading="lazy" alt="{e(cover["title"])}">')
+            count = "View series"
+        else:
+            picture, count = "", "Coming soon"
+        tiles.append(
+            f'<a class="series-card{"" if group else " is-empty"}" href="portfolio.html#{slug(s)}">{picture}'
+            f'<span class="series-card-text"><span class="series-card-name">{e(s)}</span>'
+            f'<span class="series-card-count">{count}</span></span></a>'
+        )
+    p = site["portrait"]
+    cards = "".join(
+        f'<a class="card" href="{c["href"]}"><span class="card-image"><img src="assets/img/{c["image"]}" loading="lazy" alt="" style="object-position: {c.get("position", "50% 50%")}"></span>'
+        f'<span class="card-label">{e(c["label"])}</span><span class="card-note">{e(c["note"])}</span></a>'
+        for c in site["cards"]
+    )
+    return dict(
+        hero_image=hero["image"], hero_position=hero["position"],
+        hero_title=e(by_id[hero["work"]]["title"]), statement=e(site["statement"]),
+        featured=featured, series_cards="".join(tiles), cards=cards,
+        portrait=p["image"], portrait_position=p["position"], portrait_alt=e(p["alt"]),
+    )
+
+
+def page_portfolio():
+    tabs, sections = [], []
+    for s in series_names:
+        group = [w for w in works if w["series"] == s]
+        tabs.append(f'<a href="#{slug(s)}" data-series="{slug(s)}">{e(s)}</a>')
+        body = (
+            f'<div class="grid">{"".join(tile(w) for w in group)}</div>' if group
+            else '<p class="empty">Work in this series is on its way.</p>'
+        )
+        sections.append(
+            f'<section class="series" id="{slug(s)}" data-series="{slug(s)}">'
+            f'<h2 class="series-heading">{e(s)}</h2>{body}</section>'
+        )
+    return dict(tabs="".join(tabs), sections="".join(sections))
+
+
+def page_shop():
+    group = [w for w in works if w.get("forSale")]
+    return dict(grid="".join(tile(w, shop=True) for w in group), count=len(group))
+
+
+def page_artist():
+    p = site["portrait"]
+    feats = []
+    for f in site["features"]:
+        title = f'<a href="{e(f["url"])}">{e(f["title"])}</a>' if f.get("url") else e(f["title"])
+        feats.append(f'<li><span class="feat-title">{title}</span><span class="feat-where">{e(f["where"])}</span>'
+                     f'<span class="feat-year">{e(f["year"])}</span></li>')
+    return dict(
+        portrait=p["image"], portrait_position=p["position"], portrait_alt=e(p["alt"]),
+        bio="".join(f"<p>{e(x)}</p>" for x in site["bio"]), features="".join(feats),
+    )
+
+
+def page_photodump():
+    items = "".join(
+        f'<figure class="dump"><img src="assets/img/journal/{j["image"]}" width="{j["width"]}" height="{j["height"]}" '
+        f'loading="lazy" alt="{e(j["caption"])}"><figcaption>{e(j["caption"])}</figcaption></figure>'
+        for j in site["journal"]
+    )
+    return dict(items=items)
+
+
+PAGES = {
+    "index.html": ("", page_home, "home"),
+    "portfolio.html": ("Portfolio", page_portfolio, ""),
+    "shop.html": ("Shop", page_shop, ""),
+    "artist.html": ("Artist", page_artist, ""),
+    "photodump.html": ("Photodump", page_photodump, ""),
+    "contact.html": ("Contact", lambda: {}, ""),
+    "404.html": ("Page not found", lambda: {}, ""),
+}
+
+
+def main():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir()
+    shutil.copytree(SRC / "assets", DIST / "assets")
+    base = (SRC / "templates/base.html").read_text()
+    # stamp the stylesheet and script with their content hash so browsers never show a stale copy
+    for asset in ("assets/css/site.css", "assets/js/site.js"):
+        stamp = hashlib.sha1((SRC / asset).read_bytes()).hexdigest()[:10]
+        base = base.replace(f'"{asset}"', f'"{asset}?v={stamp}"')
+    common = dict(name=e(site["name"]), tagline=e(site["tagline"]), year=date.today().year, **contact_bits())
+    lightbox_data = json.dumps(
+        {w["id"]: {k: w[k] for k in ("title", "series", "image", "width", "height", "forSale", "sold")}
+         | {"meta": meta_line(w), "price": price(w)} for w in works},
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+    for filename, (title, build, body_class) in PAGES.items():
+        body = render((SRC / "templates" / filename).read_text(), **build(), **common)
+        current = ' aria-current="page"'
+        nav = "".join(
+            f'<a href="{href}"{current if href == filename else ""}>{label}</a>'
+            for href, label in NAV
+        )
+        html = render(
+            base, body=body, nav=nav,
+            # the 404 page can be served for any path, so its links must be root-relative
+            base='<base href="/">\n' if filename == "404.html" else "", body_class=body_class, works_json=lightbox_data,
+            title=f"{title} · {site['name']}" if title else f"{site['name']} · {site['tagline']}",
+            description=e(site["description"]), **common,
+        )
+        (DIST / filename).write_text(html)
+    print(f"Built {len(PAGES)} pages, {len(works)} works -> {DIST}")
+
+
+if __name__ == "__main__":
+    main()

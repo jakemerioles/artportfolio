@@ -1,0 +1,131 @@
+// Small, dependency-free behaviour. Every page works without it;
+// this adds the hero fade, portfolio tabs, the lightbox and the contact form.
+
+document.documentElement.classList.add("js");
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+/* ---- mobile menu ---- */
+const toggle = $(".nav-toggle");
+const nav = $(".site-nav");
+if (toggle && nav) {
+  toggle.addEventListener("click", () => {
+    const open = nav.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(open));
+    $(".site-header").classList.toggle("is-solid", open || window.scrollY > window.innerHeight * 0.8);
+  });
+}
+
+/* ---- home: the painting fades out as you scroll away from it ---- */
+const hero = $(".hero");
+if (hero) {
+  const header = $(".site-header");
+  const update = () => {
+    const h = window.innerHeight;
+    const t = Math.min(window.scrollY / (h * 0.85), 1);
+    hero.style.opacity = String(1 - t);
+    hero.style.visibility = t >= 1 ? "hidden" : "visible";
+    const menuOpen = nav && nav.classList.contains("is-open");
+    header.classList.toggle("is-solid", menuOpen || window.scrollY > h * 0.8);
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+}
+
+/* ---- portfolio: one series at a time, chosen by the tabs or the URL hash ---- */
+const tabs = $$(".tabs a");
+if (tabs.length) {
+  const sections = $$(".series");
+  const pick = () => {
+    const wanted = decodeURIComponent(location.hash.slice(1));
+    const name = sections.some((s) => s.id === wanted) ? wanted : sections[0].id;
+    sections.forEach((s) => { s.hidden = s.id !== name; });
+    tabs.forEach((a) => a.classList.toggle("is-active", a.dataset.series === name));
+  };
+  tabs.forEach((a) => a.addEventListener("click", (event) => {
+    event.preventDefault();
+    history.replaceState(null, "", a.getAttribute("href"));
+    pick();
+  }));
+  window.addEventListener("hashchange", pick);
+  pick();
+}
+
+/* ---- lightbox: click a painting, see it large with its details ---- */
+const dialog = $(".lightbox");
+const dataEl = $("#works-data");
+if (dialog && dataEl && typeof dialog.showModal === "function") {
+  const works = JSON.parse(dataEl.textContent);
+  const img = $(".lb-image img", dialog);
+  const inquire = $(".lb-inquire", dialog);
+  let order = [];
+  let index = 0;
+
+  const draw = () => {
+    const id = order[index];
+    const w = works[id];
+    img.src = `assets/img/works/${w.image}`;
+    img.width = w.width;
+    img.height = w.height;
+    img.alt = w.title;
+    $(".lb-title", dialog).textContent = w.title;
+    $(".lb-meta", dialog).textContent = w.meta;
+    $(".lb-series", dialog).textContent = w.series;
+    $(".lb-price", dialog).textContent = w.forSale ? w.price : "";
+    inquire.hidden = !w.forSale || w.sold;
+    inquire.href = `contact.html?work=${encodeURIComponent(id)}`;
+    const many = order.length > 1;
+    $(".lb-prev", dialog).hidden = !many;
+    $(".lb-next", dialog).hidden = !many;
+  };
+  const step = (n) => { index = (index + n + order.length) % order.length; draw(); };
+
+  document.addEventListener("click", (event) => {
+    const tile = event.target.closest("a.work[data-work]");
+    if (!tile || !works[tile.dataset.work]) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    // step through the paintings visible alongside the one that was clicked
+    const group = tile.closest(".grid");
+    order = $$("a.work[data-work]", group).map((a) => a.dataset.work);
+    index = order.indexOf(tile.dataset.work);
+    draw();
+    dialog.showModal();
+  });
+
+  $(".lb-close", dialog).addEventListener("click", () => dialog.close());
+  $(".lb-prev", dialog).addEventListener("click", () => step(-1));
+  $(".lb-next", dialog).addEventListener("click", () => step(1));
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") step(-1);
+    if (event.key === "ArrowRight") step(1);
+  });
+  // a click on the empty paper around the painting closes it
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog || event.target.classList.contains("lb-figure") || event.target.classList.contains("lb-image")) {
+      dialog.close();
+    }
+  });
+}
+
+/* ---- contact: there is no server yet, so the form writes an email ---- */
+const form = $(".contact-form");
+if (form) {
+  const subject = form.elements.subject;
+  const asked = new URLSearchParams(location.search).get("work");
+  if (asked && dataEl) {
+    const w = JSON.parse(dataEl.textContent)[asked];
+    if (w) {
+      subject.value = `Inquiry: ${w.title}`;
+      form.elements.message.value = `Hello, I am interested in “${w.title}” (${w.meta}).\n\n`;
+    }
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const body = `${form.elements.message.value}\n\n${form.elements.name.value}\n${form.elements.email.value}`;
+    const query = `subject=${encodeURIComponent(subject.value || "Hello from your website")}&body=${encodeURIComponent(body)}`;
+    location.href = `mailto:${form.dataset.email}?${query}`;
+  });
+}

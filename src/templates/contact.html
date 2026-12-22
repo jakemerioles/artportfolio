@@ -1,0 +1,21 @@
+<header class="page-head">
+  <h1>Contact</h1>
+  <p class="page-note">For paintings, commissions, murals, or just to say hello.</p>
+</header>
+<section class="contact">
+  <dl class="contact-list">
+    <div><dt>Email</dt><dd><a href="mailto:{{email}}">{{email}}</a></dd></div>
+    <div><dt>Phone</dt><dd><a href="tel:{{phone_href}}">{{phone}}</a></dd></div>
+    <div><dt>Instagram</dt><dd><a href="{{instagram_url}}" rel="noopener">{{instagram}}</a></dd></div>
+    <div><dt>LinkedIn</dt><dd><a href="{{linkedin_url}}" rel="noopener">{{linkedin}}</a></dd></div>
+  </dl>
+
+  <form class="contact-form" action="mailto:{{email}}" method="post" enctype="text/plain" data-email="{{email}}">
+    <label>Name <input name="name" type="text" autocomplete="name" required></label>
+    <label>Email <input name="email" type="email" autocomplete="email" required></label>
+    <label>Subject <input name="subject" type="text"></label>
+    <label>Message <textarea name="message" rows="6" required></textarea></label>
+    <button class="button" type="submit">Write the email</button>
+    <p class="form-note">This opens your email app with the message filled in.</p>
+  </form>
+</section>

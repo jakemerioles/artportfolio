@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{base}}<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="{{body_class}}">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <a class="wordmark" href="index.html">{{name}}</a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav class="site-nav" id="site-nav" aria-label="Main">{{nav}}</nav>
+</header>
+
+<main id="main">
+{{body}}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-name">
+    <a href="index.html">{{name}}</a>
+  </div>
+  <ul class="footer-contact">
+    <li><a href="mailto:{{email}}">{{email}}</a></li>
+    <li><a href="tel:{{phone_href}}">{{phone}}</a></li>
+  </ul>
+  <ul class="footer-links">
+    <li><a href="{{instagram_url}}" rel="noopener">Instagram</a></li>
+    <li><a href="{{linkedin_url}}" rel="noopener">LinkedIn</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <p class="footer-fine">© {{year}} {{name}}. All rights reserved.</p>
+</footer>
+
+<dialog class="lightbox" aria-label="Painting details">
+  <button class="lb-close" type="button" aria-label="Close">Close</button>
+  <button class="lb-prev" type="button" aria-label="Previous painting">←</button>
+  <button class="lb-next" type="button" aria-label="Next painting">→</button>
+  <figure class="lb-figure">
+    <div class="lb-image"><img alt=""></div>
+    <figcaption class="lb-info">
+      <h2 class="lb-title"></h2>
+      <p class="lb-meta"></p>
+      <p class="lb-series"></p>
+      <p class="lb-price"></p>
+      <a class="lb-inquire button" href="contact.html">Inquire about this painting</a>
+    </figcaption>
+  </figure>
+</dialog>
+
+<script type="application/json" id="works-data">{{works_json}}</script>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
