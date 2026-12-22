@@ -13,11 +13,11 @@ REMOTE_DIR="${DEPLOY_DIR:-/volume1/docker/artportfolio}"
 cd "$(dirname "$0")"
 
 echo "==> Copying compose.nas.yml and the update scripts to $HOST:$REMOTE_DIR"
-COPYFILE_DISABLE=1 tar --no-xattrs -cf - compose.nas.yml nas-update.sh nas-watch.sh |
+COPYFILE_DISABLE=1 tar --no-xattrs -cf - compose.nas.yml nas-update.sh nas-watch.sh nas-firewall.sh |
   ssh "$HOST" "set -e
     mkdir -p '$REMOTE_DIR'
     tar -xf - -C '$REMOTE_DIR'
-    chmod 700 '$REMOTE_DIR/nas-update.sh' '$REMOTE_DIR/nas-watch.sh'
+    chmod 700 '$REMOTE_DIR/nas-update.sh' '$REMOTE_DIR/nas-watch.sh' '$REMOTE_DIR/nas-firewall.sh'
     [ -s '$REMOTE_DIR/.env' ] || { echo 'Missing $REMOTE_DIR/.env with TUNNEL_TOKEN'; exit 1; }
     chmod 600 '$REMOTE_DIR/.env'"
 

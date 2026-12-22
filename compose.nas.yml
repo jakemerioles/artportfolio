@@ -55,12 +55,18 @@ services:
 
 networks:
   # web lives only here: no route to the internet or other devices at home.
-  # It can still reach services on the NAS itself (Docker cannot block that
-  # without root firewall rules on DSM).
+  # Addresses are pinned so nas-firewall.sh can also keep these containers away
+  # from the NAS's own services.
   inside:
     internal: true
-  # gives cloudflared its outbound route to Cloudflare
+    ipam:
+      config:
+        - subnet: 172.30.50.0/24
+  # gives the dashboard and cloudflared their outbound route to the internet
   outside:
+    ipam:
+      config:
+        - subnet: 172.30.51.0/24
 
 volumes:
   # visitor log; a Docker volume, not a NAS shared folder
