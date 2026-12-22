@@ -21,14 +21,18 @@ if (toggle && nav) {
 const hero = $(".hero");
 if (hero) {
   const header = $(".site-header");
+  const nativeFade = CSS.supports("animation-timeline: scroll(root)") &&
+    CSS.supports("animation-range: 0px 85vh");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const update = () => {
     const h = window.innerHeight;
-    const t = Math.min(window.scrollY / (h * 0.85), 1);
-    hero.style.opacity = String(1 - t);
-    hero.style.visibility = t >= 1 ? "hidden" : "visible";
+    if (!nativeFade) {
+      hero.style.opacity = reduced.matches ? "" : String(Math.max(0, 1 - window.scrollY / (h * 0.85)));
+    }
     const menuOpen = nav && nav.classList.contains("is-open");
     header.classList.toggle("is-solid", menuOpen || window.scrollY > h * 0.8);
   };
+  reduced.addEventListener("change", update);
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
   update();

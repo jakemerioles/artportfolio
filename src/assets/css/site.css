@@ -66,10 +66,13 @@ button, input, textarea { font: inherit; color: inherit; }
   height: var(--header-h);
   padding: 0 var(--gutter);
   background: var(--paper);
-  transition: background-color 0.4s ease;
 }
 .home .site-header { position: fixed; left: 0; right: 0; background: transparent; }
-.home .site-header.is-solid { background: var(--paper); }
+.home .site-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--paper); opacity: 0; transition: opacity 0.4s ease;
+}
+.home .site-header.is-solid::before { opacity: 1; }
 
 .wordmark { font-size: 1.35rem; text-decoration: none; letter-spacing: 0.01em; }
 
@@ -157,6 +160,14 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- home ---------- */
 
 .hero { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+@supports (animation-timeline: scroll(root)) and (animation-range: 0px 85vh) {
+  .hero {
+    animation: hero-fade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 85vh;
+  }
+  @keyframes hero-fade { from { opacity: 1; } to { opacity: 0; } }
+}
 .hero-frame {
   position: absolute; inset: 0;
   animation: hero-open 1.7s cubic-bezier(0.72, 0, 0.18, 1) 0.15s both;
