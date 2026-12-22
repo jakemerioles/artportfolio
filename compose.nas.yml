@@ -1,0 +1,42 @@
+# Production stack for the NAS. Installed by ./deploy.sh; the site image is
+# built by GitHub Actions and refreshed on the NAS by nas-update.sh.
+#
+# Nothing here publishes a port on the NAS or mounts a NAS folder. The only way
+# in is the Cloudflare tunnel, which dials out to Cloudflare.
+name: artportfolio
+
+services:
+  web:
+    image: ghcr.io/jakemerioles/artportfolio:latest
+    restart: unless-stopped
+    networks: [inside]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    restart: unless-stopped
+    depends_on: [web]
+    networks: [inside, outside]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+
+networks:
+  # web lives only here: no route to the internet or other devices at home.
+  # It can still reach services on the NAS itself (Docker cannot block that
+  # without root firewall rules on DSM).
+  inside:
+    internal: true
+  # gives cloudflared its outbound route to Cloudflare
+  outside:

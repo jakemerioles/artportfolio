@@ -6,9 +6,10 @@ COPY content ./content
 COPY src ./src
 RUN python3 build.py
 
-# Stage 2: serve them with nginx
-FROM nginx:1.29-alpine
+# Stage 2: serve them with nginx running as a non-root user on port 8080
+FROM nginxinc/nginx-unprivileged:1.29-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /site/dist /usr/share/nginx/html
-EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO /dev/null http://127.0.0.1/ || exit 1
+LABEL site=artportfolio
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO /dev/null http://127.0.0.1:8080/ || exit 1

@@ -3,3 +3,12 @@ dist/
 .DS_Store
 __pycache__/
 README.md
+.env
+.gitignore
+deploy.sh
+.github/
+.vscode/
+watch.py
+compose.nas.yml
+nas-update.sh
+docker-compose.yml

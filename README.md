@@ -28,6 +28,20 @@ Without Docker, for quick previews:
 
     python3 build.py && python3 -m http.server 8080 --directory dist
 
+## Publishing
+
+Push to `main`. GitHub Actions builds the site image and publishes it to
+`ghcr.io/jakemerioles/artportfolio`. The NAS checks for a new image every five
+minutes and switches to it, so changes are live a few minutes after the push.
+Stylesheets, scripts and images are cached for a day, so those can take longer
+to show up for returning visitors.
+
+The NAS side lives in `compose.nas.yml` (the site plus a Cloudflare tunnel, no
+published ports, no NAS folders mounted) and `nas-update.sh` (the five-minute
+check, run by DSM Task Scheduler). Only the image updates by itself. After
+changing either of those two files, run `./deploy.sh` to install them on the
+NAS. The Cloudflare tunnel token stays on the NAS in `.env` beside them.
+
 ## Change the content
 
 | What | Where |
