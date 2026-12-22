@@ -5,6 +5,9 @@ COPY build.py ./
 COPY content ./content
 COPY src ./src
 RUN python3 build.py
+# the commit this image was built from; the dashboard reads it to know what is live
+ARG REVISION=dev
+RUN echo "$REVISION" > dist/version.txt
 
 # Stage 2: serve them with nginx running as a non-root user on port 8080
 FROM nginxinc/nginx-unprivileged:1.29-alpine

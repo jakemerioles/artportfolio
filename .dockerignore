@@ -12,3 +12,4 @@ watch.py
 compose.nas.yml
 nas-update.sh
 docker-compose.yml
+admin/
