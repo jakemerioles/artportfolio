@@ -1,0 +1,34 @@
+#!/bin/sh
+# Runs on the NAS every few minutes (DSM Task Scheduler). Pulls the newest
+# published site image and restarts the site if it changed.
+#
+# Only the image is updated automatically. compose.nas.yml and .env change only
+# when someone runs ./deploy.sh, so a push to the repo cannot alter how the
+# container is run on the NAS.
+set -eu
+PATH=$PATH:/usr/local/bin
+cd "$(dirname "$0")"
+
+compose() { docker compose -f compose.nas.yml --env-file .env "$@"; }
+running() { docker inspect -f '{{.Image}}' artportfolio-web-1 2>/dev/null || true; }
+revision() { docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' artportfolio-web-1 2>/dev/null || true; }
+
+before=$(running)
+compose pull -q web
+if [ "${1:-}" = "--all" ]; then
+  compose pull -q cloudflared
+  compose up -d --remove-orphans
+else
+  compose up -d web
+fi
+
+[ "$(running)" = "$before" ] && exit 0
+
+i=0
+until compose exec -T web wget -qO /dev/null http://127.0.0.1:8080/; do
+  i=$((i+1))
+  [ $i -lt 20 ] || { echo "$(date '+%F %T') new image did not come up" | tee -a update.log; exit 1; }
+  sleep 1
+done
+docker image prune -f --filter label=site=artportfolio >/dev/null
+echo "$(date '+%F %T') now running $(revision)" | tee -a update.log
