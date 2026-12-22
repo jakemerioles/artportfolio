@@ -6,6 +6,7 @@ name: Publish image
 on:
   push:
     branches: [main]
+    paths-ignore: ['admin/**']
   workflow_dispatch:
 
 permissions:
@@ -31,6 +32,7 @@ jobs:
           context: .
           push: true
           provenance: false
+          build-args: REVISION=${{ github.sha }}
           tags: |
             ghcr.io/jakemerioles/artportfolio:latest
             ghcr.io/jakemerioles/artportfolio:${{ github.sha }}

@@ -1,7 +1,7 @@
 # Production stack for the NAS. Installed by ./deploy.sh; the site image is
 # built by GitHub Actions and refreshed on the NAS by nas-update.sh.
 #
-# Nothing here publishes a port on the NAS or mounts a NAS folder. The only way
+# Nothing here publishes a port on the NAS or mounts a NAS shared folder. The only way
 # in is the Cloudflare tunnel, which dials out to Cloudflare.
 name: artportfolio
 
@@ -17,6 +17,27 @@ services:
     security_opt:
       - no-new-privileges:true
     mem_limit: 128m
+
+  # Dashboard: GitHub sign-in, content edits saved as commits, visitor log.
+  # Reached only through the tunnel (admin.jakemerioles.com -> admin:8000).
+  admin:
+    image: ghcr.io/jakemerioles/artportfolio-admin:latest
+    restart: unless-stopped
+    environment:
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GITHUB_SCOPE: ${GITHUB_SCOPE:-}
+      PUBLIC_URL: https://admin.jakemerioles.com
+    networks: [inside, outside]
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - visits:/data
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -40,3 +61,7 @@ networks:
     internal: true
   # gives cloudflared its outbound route to Cloudflare
   outside:
+
+volumes:
+  # visitor log; a Docker volume, not a NAS shared folder
+  visits:

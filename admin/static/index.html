@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dashboard</title>
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+<header class="bar">
+  <nav class="tabs" id="tabs">
+    <button data-tab="works" class="is-active">Works</button>
+    <button data-tab="photodump">Photodump</button>
+    <button data-tab="site">Site</button>
+    <button data-tab="visitors">Visitors</button>
+  </nav>
+  <div class="actions">
+    <span class="status" id="status" role="status"></span>
+    <button id="reload" hidden>Reload</button>
+    <button id="save" class="primary" disabled>Save</button>
+    <button id="logout">Sign out</button>
+  </div>
+</header>
+<main id="view"></main>
+<dialog id="editor"></dialog>
+<input type="file" id="picker" accept="image/*" multiple hidden>
+<script src="/static/admin.js"></script>
+</body>
+</html>

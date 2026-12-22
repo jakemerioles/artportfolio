@@ -31,16 +31,43 @@ Without Docker, for quick previews:
 ## Publishing
 
 Push to `main`. GitHub Actions builds the site image and publishes it to
-`ghcr.io/jakemerioles/artportfolio`. The NAS checks for a new image every five
-minutes and switches to it, so changes are live a few minutes after the push.
+`ghcr.io/jakemerioles/artportfolio`. The NAS checks for new images every minute
+and switches to them, so changes are live a couple of minutes after the push.
 Stylesheets, scripts and images are cached for a day, so those can take longer
 to show up for returning visitors.
 
 The NAS side lives in `compose.nas.yml` (the site plus a Cloudflare tunnel, no
-published ports, no NAS folders mounted) and `nas-update.sh` (the five-minute
-check, run by DSM Task Scheduler). Only the image updates by itself. After
-changing either of those two files, run `./deploy.sh` to install them on the
+published ports, no NAS shared folders mounted), `nas-update.sh` (the check)
+and `nas-watch.sh` (runs the check once a minute; a DSM Task Scheduler
+boot-up task restarts it after a NAS reboot). Only the images update by
+themselves. After
+changing any of those three files, run `./deploy.sh` to install them on the
 NAS. The Cloudflare tunnel token stays on the NAS in `.env` beside them.
+
+## Dashboard
+
+`https://admin.jakemerioles.com` is for looking after the site: add, replace,
+reorder and remove paintings and photodump pictures, edit their details, mark
+them for sale, sold, featured or as the splash painting, edit the site text,
+and see who visited.
+
+Sign-in is GitHub. Only accounts that can push to this repository get in, and
+every Save is an ordinary commit made as the person signed in, so it publishes
+the same way as any other push and shows up in the history. Removing someone
+as a collaborator removes their access.
+
+The code is in `admin/` (Python standard library, no packages). It runs on the
+NAS as its own container. Visits are recorded there, in a Docker volume, with
+IP address, country, page, referrer and browser, and are deleted after 90 days.
+They are never written to this repository.
+
+Sign-in needs a GitHub app's client ID and secret in the NAS `.env`:
+
+    GITHUB_CLIENT_ID=...
+    GITHUB_CLIENT_SECRET=...
+    GITHUB_SCOPE=public_repo     # only for an OAuth App; leave out for a GitHub App
+
+The app's callback URL is `https://admin.jakemerioles.com/callback`.
 
 ## Change the content
 
@@ -58,6 +85,5 @@ keep it listed but marked as sold. For Docker, rebuild after any change
 
 ## Not built yet
 
-Visitor tracking, drag-and-drop uploads and an admin toggle for the shop need a
-backend. The contact form opens the visitor's email app instead of sending from
+The contact form opens the visitor's email app instead of sending from
 the server.
