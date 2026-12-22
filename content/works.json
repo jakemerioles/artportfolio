@@ -10,20 +10,6 @@
   ],
   "works": [
     {
-      "id": "testetsets",
-      "title": "Testetsets",
-      "series": "Landscapes",
-      "year": 2026,
-      "medium": "Oil on panel",
-      "size": "",
-      "forSale": false,
-      "sold": false,
-      "price": 18,
-      "image": "testetsets.jpg",
-      "width": 736,
-      "height": 736
-    },
-    {
       "id": "sather-gate-noon",
       "title": "Sather Gate, Noon",
       "series": "Landscapes",
