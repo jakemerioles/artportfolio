@@ -16,8 +16,8 @@ ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
 
-site = json.loads((ROOT / "content/site.json").read_text())
-catalog = json.loads((ROOT / "content/works.json").read_text())
+site = json.loads((ROOT / "content/site.json").read_text(encoding="utf-8"))
+catalog = json.loads((ROOT / "content/works.json").read_text(encoding="utf-8"))
 works = catalog["works"]
 series_names = catalog["series"]
 by_id = {w["id"]: w for w in works}
@@ -174,9 +174,13 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir()
     shutil.copytree(SRC / "assets", DIST / "assets")
-    base = (SRC / "templates/base.html").read_text()
+    render_pages()
+
+
+def render_pages(preview=False):
+    base = (SRC / "templates/base.html").read_text(encoding="utf-8")
     # stamp the stylesheet and script with their content hash so browsers never show a stale copy
-    for asset in ("assets/css/site.css", "assets/js/site.js"):
+    for asset in (() if preview else ("assets/css/site.css", "assets/js/site.js")):
         stamp = hashlib.sha1((SRC / asset).read_bytes()).hexdigest()[:10]
         base = base.replace(f'"{asset}"', f'"{asset}?v={stamp}"')
     common = dict(name=e(site["name"]), tagline=e(site["tagline"]), year=date.today().year, **contact_bits())
@@ -186,7 +190,7 @@ def main():
         ensure_ascii=False,
     ).replace("</", "<\\/")
     for filename, (title, build, body_class) in PAGES.items():
-        body = render((SRC / "templates" / filename).read_text(), **build(), **common)
+        body = render((SRC / "templates" / filename).read_text(encoding="utf-8"), **build(), **common)
         current = ' aria-current="page"'
         nav = "".join(
             f'<a href="{href}"{current if href == filename else ""}>{label}</a>'
@@ -199,7 +203,9 @@ def main():
             title=f"{title} · {site['name']}" if title else f"{site['name']} · {site['tagline']}",
             description=e(site["description"]), **common,
         )
-        (DIST / filename).write_text(html)
+        target = DIST / filename
+        if not preview or not target.exists() or target.read_text(encoding="utf-8") != html:
+            target.write_text(html, encoding="utf-8")
     print(f"Built {len(PAGES)} pages, {len(works)} works -> {DIST}")
 
 
