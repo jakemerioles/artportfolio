@@ -7,7 +7,50 @@
   "bio": [
     "Hi, I’m Jake."
   ],
-  "features": [],
+  "features": [
+    {
+      "title": "UC Berkeley Instagram Feature #3",
+      "where": "UC Berkeley Admissions",
+      "year": "2026",
+      "url": "https://www.instagram.com/caladmissions/p/DfDmDW8D6lr/"
+    },
+    {
+      "title": "Featured Artist of the Month — Jake Merioles",
+      "where": "UC Berkeley Faculty Club",
+      "year": "2025",
+      "url": "https://www.instagram.com/berkeleyfacultyclub/p/DKxM5DAplvJ/"
+    },
+    {
+      "title": "Jake, the Campus Artist · POB Episode 15",
+      "where": "@elenaspocketpictures",
+      "year": "2025",
+      "url": "https://www.instagram.com/p/DG4VYkSJre8/"
+    },
+    {
+      "title": "Where Engineering Meets Emotion",
+      "where": "Cal Alumni Association",
+      "year": "2025",
+      "url": "https://www.instagram.com/p/DJkO9pbOVVW/"
+    },
+    {
+      "title": "UC Berkeley Instagram Feature #2",
+      "where": "UC Berkeley",
+      "year": "2025",
+      "url": "https://www.instagram.com/ucberkeleyofficial/p/DHowea7yryj/"
+    },
+    {
+      "title": "UC Berkeley Instagram Feature #1",
+      "where": "UC Berkeley",
+      "year": "2024",
+      "url": "https://www.instagram.com/ucberkeleyofficial/p/C48opbzvEcU/"
+    },
+    {
+      "title": "Impressive Strokes — Campus painter signs off with an easel and paintbrush in hand",
+      "where": "The Accolade",
+      "year": "2023",
+      "url": "https://shhsaccolade.com/13550/feature/impressive-strokes-campus-painter-signs-off-with-an-easel-and-paintbrush-in-hand/"
+    }
+  ],
   "contact": {
     "email": "you@example.com",
     "phone": "(000) 000-0000",

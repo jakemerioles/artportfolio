@@ -139,21 +139,22 @@ def page_shop():
 def page_artist():
     p = site["portrait"]
     bio = site["bio"]
-    photos = "".join(
-        f'<figure><img src="assets/img/journal/{e(j["image"])}" loading="lazy" '
-        f'alt="{e(j["caption"])}"><figcaption>{e(j["caption"])}</figcaption></figure>'
-        for j in site["journal"][:4]
-    )
     feats = []
     for f in site["features"]:
-        title = f'<a href="{e(f["url"])}">{e(f["title"])}</a>' if f.get("url") else e(f["title"])
-        feats.append(f'<li><span class="feat-title">{title}</span><span class="feat-where">{e(f["where"])}</span>'
-                     f'<span class="feat-year">{e(f["year"])}</span></li>')
+        row = (f'<span class="feat-title">{e(f["title"])}</span>'
+               f'<span class="feat-where">{e(f["where"])}</span>'
+               f'<span class="feat-year">{e(f["year"])}</span>')
+        if f.get("url"):
+            row = (f'<a href="{e(f["url"])}" target="_blank" rel="noopener">{row}'
+                   '<span class="feat-arrow" aria-hidden="true">↗</span></a>')
+        else:
+            row = f'<div>{row}</div>'
+        feats.append(f'<li>{row}</li>')
     return dict(
         portrait=p["image"], portrait_position=p["position"], portrait_alt=e(p["alt"]),
         greeting=e(bio[0] if bio else site["name"]), statement=e(site["statement"]),
-        bio="".join(f"<p>{e(x)}</p>" for x in bio[1:]), photos=photos,
-        features=('<section class="features"><h2>Featured</h2><ul class="feature-list">'
+        bio="".join(f"<p>{e(x)}</p>" for x in bio[1:]),
+        features=('<section class="features" id="features"><h2>Features</h2><ul class="feature-list">'
                   + "".join(feats) + "</ul></section>") if feats else "",
     )
 
