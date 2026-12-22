@@ -23,9 +23,9 @@ series_names = catalog["series"]
 by_id = {w["id"]: w for w in works}
 
 NAV = [
+    ("artist.html", "About"),
     ("gallery.html", "Gallery"),
     ("shop.html", "Shop"),
-    ("artist.html", "Artist"),
     ("photodump.html", "Photo Dump"),
     ("contact.html", "Contact"),
 ]
@@ -161,7 +161,7 @@ def page_artist():
 def page_photodump():
     items = "".join(
         f'<figure class="dump"><img src="assets/img/journal/{j["image"]}" width="{j["width"]}" height="{j["height"]}" '
-        f'loading="lazy" alt="{e(j["caption"])}"><figcaption>{e(j["caption"])}</figcaption></figure>'
+        f'loading="lazy" alt="{e(j["caption"])}"></figure>'
         for j in site["journal"]
     )
     return dict(items=items)
@@ -171,7 +171,7 @@ PAGES = {
     "index.html": ("", page_home, "home"),
     "gallery.html": ("Gallery", page_gallery, ""),
     "shop.html": ("Shop", page_shop, ""),
-    "artist.html": ("Artist", page_artist, ""),
+    "artist.html": ("About", page_artist, ""),
     "photodump.html": ("Photo Dump", page_photodump, ""),
     "contact.html": ("Contact", lambda: {}, ""),
     "404.html": ("Page not found", lambda: {}, ""),
