@@ -7,6 +7,7 @@ Content lives in content/site.json and content/works.json.
 """
 import hashlib
 import json
+import re
 import shutil
 from datetime import date
 from html import escape as e
@@ -47,6 +48,14 @@ def meta_line(w):
     return " · ".join(str(x) for x in (w.get("medium"), w.get("size"), w.get("year")) if x)
 
 
+def viewer_details(w):
+    size = (w.get("size") or "").strip()
+    inches = re.fullmatch(r'(\d+(?:\.\d+)?)\s*["″]?\s*[x×]\s*(\d+(?:\.\d+)?)\s*(?:in\.?|inches|["″])?', size, re.I)
+    if inches:
+        size = f'{inches[1]}" x {inches[2]}"'
+    return "\n".join(str(value) for value in (w.get("medium"), size, w.get("year")) if value)
+
+
 def tile(w, shop=False):
     """One painting in a grid. Links to the full image, so it works without JS."""
     small = w["image"].replace(".jpg", "-sm.jpg")
@@ -85,7 +94,6 @@ def contact_bits():
 
 def page_home():
     hero = site["hero"]
-    featured = "".join(tile(by_id[i]) for i in site["featured"])
     tiles = []
     for s in series_names:
         group = [w for w in works if w["series"] == s]
@@ -105,7 +113,7 @@ def page_home():
     return dict(
         hero_image=hero["image"], hero_position=hero["position"],
         hero_title=e(by_id[hero["work"]]["title"]), statement=e(site["statement"]),
-        featured=featured, series_cards="".join(tiles),
+        series_cards="".join(tiles),
         portrait=p["image"], portrait_position=p["position"], portrait_alt=e(p["alt"]),
     )
 
@@ -197,7 +205,8 @@ def render_pages(preview=False):
     common = dict(name=e(site["name"]), tagline=e(site["tagline"]), year=date.today().year, **contact_bits())
     lightbox_data = json.dumps(
         {w["id"]: {k: w[k] for k in ("title", "series", "image", "width", "height", "forSale", "sold")}
-         | {"meta": meta_line(w), "price": price(w), "isPrint": w.get("isPrint", False)} for w in works},
+         | {"meta": meta_line(w), "details": viewer_details(w), "price": price(w),
+            "isPrint": w.get("isPrint", False)} for w in works},
         ensure_ascii=False,
     ).replace("</", "<\\/")
     for filename, (title, build, body_class) in PAGES.items():

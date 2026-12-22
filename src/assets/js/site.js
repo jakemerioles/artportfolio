@@ -43,7 +43,8 @@ const tabs = $$(".tabs a");
 if (tabs.length) {
   const sections = $$(".series");
   const pick = () => {
-    const wanted = decodeURIComponent(location.hash.slice(1));
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const wanted = hash === "digital" ? "digital-portraits" : hash;
     const name = sections.some((s) => s.id === wanted) ? wanted : sections[0].id;
     sections.forEach((s) => { s.hidden = s.id !== name; });
     tabs.forEach((a) => {
@@ -112,7 +113,7 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
       stage.replaceChildren(layer);
     }
     $(".lb-title", dialog).textContent = w.title;
-    $(".lb-meta", dialog).textContent = w.meta;
+    $(".lb-meta", dialog).textContent = w.details;
     $(".lb-series", dialog).textContent = w.series;
     $(".lb-price", dialog).textContent = w.forSale ? w.price : "";
     inquire.hidden = !w.forSale || w.sold;
