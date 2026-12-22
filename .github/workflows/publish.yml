@@ -1,4 +1,4 @@
-# Every push to main builds the site and dashboard images and publishes them to the GitHub
+# Every push to main builds the site image and publishes it to the GitHub
 # Container Registry. The NAS checks for a new image every few minutes and
 # switches to it (see nas-update.sh).
 name: Publish image
@@ -6,6 +6,7 @@ name: Publish image
 on:
   push:
     branches: [main]
+    paths-ignore: ['admin/**']
   workflow_dispatch:
 
 permissions:
@@ -35,17 +36,6 @@ jobs:
           tags: |
             ghcr.io/jakemerioles/artportfolio:latest
             ghcr.io/jakemerioles/artportfolio:${{ github.sha }}
-          labels: |
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: ./admin
-          push: true
-          provenance: false
-          tags: |
-            ghcr.io/jakemerioles/artportfolio-admin:latest
-            ghcr.io/jakemerioles/artportfolio-admin:${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}

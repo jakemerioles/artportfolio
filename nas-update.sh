@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs on the NAS every few minutes (DSM Task Scheduler). Pulls the newest
+# Run on the NAS once a minute by nas-watch.sh. Pulls the newest
 # published site and dashboard images and restarts whichever changed.
 #
 # Only the images are updated automatically. compose.nas.yml and .env change only
@@ -10,7 +10,14 @@ PATH=$PATH:/usr/local/bin
 cd "$(dirname "$0")"
 
 # one run at a time
-mkdir .update.lock 2>/dev/null || { [ -n "$(find .update.lock -maxdepth 0 -mmin +15 2>/dev/null)" ] && rmdir .update.lock; exit 0; }
+n=0
+until mkdir .update.lock 2>/dev/null; do
+  # a lock older than 15 minutes was left behind by a run that died
+  [ -n "$(find .update.lock -maxdepth 0 -mmin +15 2>/dev/null)" ] && { rmdir .update.lock; continue; }
+  # the routine check just skips; ./deploy.sh (--all) waits its turn
+  [ "${1:-}" = "--all" ] && [ $n -lt 120 ] || exit 0
+  n=$((n+1)); sleep 1
+done
 trap 'rmdir .update.lock' EXIT
 
 compose() { docker compose -f compose.nas.yml --env-file .env "$@"; }

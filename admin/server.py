@@ -56,7 +56,7 @@ class GitHubError(Exception):
         self.status = status
 
 
-def http_json(method, url, token=None, body=None, timeout=30):
+def http_json(method, url, token=None, body=None, timeout=30, form=None):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "artportfolio-admin"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -64,6 +64,10 @@ def http_json(method, url, token=None, body=None, timeout=30):
     if body is not None:
         data = json.dumps(body).encode()
         headers["Content-Type"] = "application/json"
+    if form is not None:
+        data = urllib.parse.urlencode(form).encode()
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+        headers["Accept"] = "application/json"
     request = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -75,7 +79,7 @@ def http_json(method, url, token=None, body=None, timeout=30):
         except Exception:
             message = ""
         raise GitHubError(err.code, message) from None
-    except (urllib.error.URLError, TimeoutError) as err:
+    except (urllib.error.URLError, TimeoutError, ValueError) as err:
         raise GitHubError(502, str(err)) from None
 
 
@@ -652,7 +656,7 @@ class Admin(Base):
         if not known or not code or not secrets.compare_digest(state, self.cookie("st")):
             return self.redirect("/?e=1", [clear])
         try:
-            answer = http_json("POST", f"{GITHUB_WEB}/login/oauth/access_token", body={
+            answer = http_json("POST", f"{GITHUB_WEB}/login/oauth/access_token", form={
                 "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET, "code": code,
                 "redirect_uri": f"{PUBLIC_URL}/callback"})
             token = (answer or {}).get("access_token")
@@ -660,9 +664,11 @@ class Admin(Base):
                 return self.redirect("/?e=1", [clear])
             login = gh("GET", "/user", token)["login"]
             allowed = can_push(token)
-        except GitHubError:
+        except (GitHubError, KeyError, TypeError) as err:
+            print("sign-in failed:", err, flush=True)
             return self.redirect("/?e=1", [clear])
         if not allowed:
+            print(f"refused: {login} cannot push", flush=True)
             return self.redirect("/?e=2", [clear])
         sid = new_session(login, token)
         print(f"signed in: {login}", flush=True)

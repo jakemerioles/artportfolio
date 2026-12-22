@@ -31,16 +31,17 @@ Without Docker, for quick previews:
 ## Publishing
 
 Push to `main`. GitHub Actions builds the site image and publishes it to
-`ghcr.io/jakemerioles/artportfolio`. The NAS checks for new images every few
-minutes and switches to them, so changes are live a few minutes after the push.
+`ghcr.io/jakemerioles/artportfolio`. The NAS checks for new images every minute
+and switches to them, so changes are live a couple of minutes after the push.
 Stylesheets, scripts and images are cached for a day, so those can take longer
 to show up for returning visitors.
 
 The NAS side lives in `compose.nas.yml` (the site plus a Cloudflare tunnel, no
-published ports, no NAS shared folders mounted) and `nas-update.sh` (the
-recurring check, run by DSM Task Scheduler). Only the images update by
+published ports, no NAS shared folders mounted), `nas-update.sh` (the check)
+and `nas-watch.sh` (runs the check once a minute; a DSM Task Scheduler
+boot-up task restarts it after a NAS reboot). Only the images update by
 themselves. After
-changing either of those two files, run `./deploy.sh` to install them on the
+changing any of those three files, run `./deploy.sh` to install them on the
 NAS. The Cloudflare tunnel token stays on the NAS in `.env` beside them.
 
 ## Dashboard

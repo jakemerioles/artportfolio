@@ -13,3 +13,4 @@ compose.nas.yml
 nas-update.sh
 docker-compose.yml
 admin/
+nas-watch.sh
