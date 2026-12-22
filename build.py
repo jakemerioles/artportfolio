@@ -102,15 +102,10 @@ def page_home():
             f'<span class="series-card-count">{count}</span></span></a>'
         )
     p = site["portrait"]
-    cards = "".join(
-        f'<a class="card" href="{c["href"]}"><span class="card-image"><img src="assets/img/{c["image"]}" loading="lazy" alt="" style="object-position: {c.get("position", "50% 50%")}"></span>'
-        f'<span class="card-label">{e(c["label"])}</span><span class="card-note">{e(c["note"])}</span></a>'
-        for c in site["cards"]
-    )
     return dict(
         hero_image=hero["image"], hero_position=hero["position"],
         hero_title=e(by_id[hero["work"]]["title"]), statement=e(site["statement"]),
-        featured=featured, series_cards="".join(tiles), cards=cards,
+        featured=featured, series_cards="".join(tiles),
         portrait=p["image"], portrait_position=p["position"], portrait_alt=e(p["alt"]),
     )
 

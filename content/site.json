@@ -81,26 +81,6 @@
     "position": "50% 88%",
     "alt": "Jake in front of the You Matter mural"
   },
-  "cards": [
-    {
-      "label": "Shop",
-      "note": "Paintings available now",
-      "href": "shop.html",
-      "image": "works/golden-gate-south-tower-sm.jpg"
-    },
-    {
-      "label": "Photo Dump",
-      "note": "Lately, in pictures",
-      "href": "photodump.html",
-      "image": "journal/01.jpg"
-    },
-    {
-      "label": "Contact",
-      "note": "Paintings, commissions, murals",
-      "href": "contact.html",
-      "image": "works/shaded-walk-sm.jpg"
-    }
-  ],
   "journal": [
     {
       "image": "01.jpg",

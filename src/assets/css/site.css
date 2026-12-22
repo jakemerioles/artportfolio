@@ -86,7 +86,7 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* small tracked capitals: nav, labels, section heads */
 .site-nav a, .nav-toggle, .tabs a, .section-head h2, .text-link, .button,
-.card-label, .contact-list dt, .contact-form label,
+.contact-list dt, .contact-form label,
 .lb-close, .lb-series, .footer-links a, .series-heading {
   font-size: 0.78rem;
   letter-spacing: 0.16em;
@@ -109,8 +109,7 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .home .site-header.is-solid::before { opacity: 1; }
 
-.wordmark { width: 11rem; max-width: 50%; margin-right: 1rem; }
-.wordmark img { width: 100%; }
+.site-name { font-size: 1.35rem; text-decoration: none; letter-spacing: .01em; }
 
 .site-nav { display: flex; gap: clamp(1.1rem, 2.4vw, 2.4rem); }
 .site-nav a {
@@ -246,14 +245,14 @@ button, input, textarea { font: inherit; color: inherit; }
   position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3;
   background: var(--lavender); color: #fff; text-decoration: none;
 }
-.series-card img, .card-image img { width: 100%; height: 100%; object-fit: cover; }
+.series-card img { width: 100%; height: 100%; object-fit: cover; }
 .series-card:not(.is-empty)::after {
   content: ""; position: absolute; inset: 0; background: black;
   opacity: 0.3; transition: opacity 240ms ease-out; pointer-events: none;
 }
 @media (hover: hover) {
-  .series-card img, .card-image img { transition: transform 400ms ease-out; }
-  .series-card:hover img, .card:hover .card-image img { transform: scale(1.03); }
+  .series-card img { transition: transform 400ms ease-out; }
+  .series-card:hover img { transform: scale(1.03); }
   .series-card:hover::after { opacity: 0.42; }
 }
 .series-card-text {
@@ -273,14 +272,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .series-card:not(.is-empty):focus-visible .series-card-count { background: #fff; border-color: #fff; color: var(--ink); }
 .series-card.is-empty .series-card-count { border: 0; padding: 0; }
 
-.cards {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap);
-  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
-}
-.card { text-decoration: none; display: block; }
-.card-image { display: block; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 1rem; background: var(--paper-deep); }
-.card-label { display: block; }
-.card-note { display: block; color: var(--muted); }
 
 /* ---------- gallery ---------- */
 
@@ -410,7 +401,7 @@ button, input, textarea { font: inherit; color: inherit; }
   border-top: 1px solid var(--line);
   font-size: 1rem;
 }
-.home .site-footer { margin-top: 0; }
+.home .site-footer { margin-top: clamp(3rem, 6vw, 6rem); }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; text-decoration-color: var(--lavender); text-underline-offset: 0.25em; }
 .footer-name a { font-size: 1.35rem; display: block; }
@@ -513,11 +504,10 @@ html:has(.lightbox[open]) {
   .site-nav.is-open { display: flex; }
   .site-nav a::after { display: none; }
   .site-nav a { padding: 0.9rem 0; background: none; border-bottom: 1px solid var(--line); }
-  .cards, .artist, .statement { grid-template-columns: 1fr; }
+  .artist, .statement { grid-template-columns: 1fr; }
   .series-card-text { gap: 0.5rem; padding: 0.5rem; }
   .series-card-name { font-size: 1.35rem; }
   .series-card-count { padding: 0.35rem 0.6rem; font-size: 0.66rem; }
-  .card-image { aspect-ratio: 3 / 2; }
   .site-footer { grid-template-columns: 1fr; }
   .footer-links { text-align: left; }
 }
