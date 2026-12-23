@@ -64,18 +64,11 @@
     }
   },
   "hero": {
-    "image": "last-light-hero.jpg",
+    "image": "last-light.jpg",
     "work": "last-light",
-    "position": "50% 62%"
+    "position": "50% 55%"
   },
-  "featured": [
-    "sather-gate-noon",
-    "stair-and-arch",
-    "campus-under-cloud",
-    "path-through-blue",
-    "campanile-clouds",
-    "coastline"
-  ],
+  "featured": [],
   "portrait": {
     "image": "artist-profile.jpg",
     "position": "50% 30%",
@@ -83,46 +76,106 @@
   },
   "journal": [
     {
-      "image": "01.jpg",
-      "caption": "Finished piece, out in the yard",
-      "width": 975,
-      "height": 1300
+      "image": "photo-01.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
     },
     {
-      "image": "02.jpg",
-      "caption": "Mural day with the whole crew",
-      "width": 975,
-      "height": 1300
+      "image": "photo-02.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
     },
     {
-      "image": "03.jpg",
-      "caption": "Up close",
-      "width": 975,
-      "height": 1300
+      "image": "photo-03.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
     },
     {
-      "image": "04.jpg",
-      "caption": "The hoodie, printed",
-      "width": 1004,
-      "height": 1300
+      "image": "photo-04.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
     },
     {
-      "image": "05.jpg",
-      "caption": "Evening light",
-      "width": 975,
-      "height": 1300
+      "image": "photo-05.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
     },
     {
-      "image": "06.jpg",
-      "caption": "First print back from the shop",
-      "width": 975,
-      "height": 1300
+      "image": "photo-06.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
     },
     {
-      "image": "07.jpg",
-      "caption": "Detail",
-      "width": 975,
-      "height": 1300
+      "image": "photo-07.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "image": "photo-08.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "image": "photo-09.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "image": "photo-10.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "image": "photo-11.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "image": "photo-12.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "image": "photo-13.jpg",
+      "caption": "",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "image": "photo-14.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "image": "photo-15.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "image": "photo-16.jpg",
+      "caption": "",
+      "width": 1333,
+      "height": 2000
+    },
+    {
+      "image": "photo-17.jpg",
+      "caption": "",
+      "width": 1500,
+      "height": 2000
     }
   ]
 }

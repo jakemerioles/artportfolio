@@ -15,7 +15,9 @@
     <label>Email <input name="email" type="email" autocomplete="email" required></label>
     <label>Subject <input name="subject" type="text"></label>
     <label>Message <textarea name="message" rows="6" required></textarea></label>
-    <button class="button" type="submit">Write the email</button>
-    <p class="form-note">This opens your email app with the message filled in.</p>
+    <div class="form-actions">
+      <button class="button" type="submit" aria-describedby="send-note">Send</button>
+      <p class="form-note" id="send-note">This opens your email app with the message filled in.</p>
+    </div>
   </form>
 </section>

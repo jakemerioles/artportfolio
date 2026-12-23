@@ -51,13 +51,24 @@ five minutes (the rules do not survive a reboot). To apply it by hand:
 
 ## Dashboard
 
+The desktop launcher opens the [local dashboard](http://127.0.0.1:8000/).
+Sign in with GitHub and use **Save locally** to update the files in this
+checkout. The gallery watcher refreshes Live Server. **Edit GitHub** opens
+the separate published catalog, where saving commits to GitHub.
+
+In **Works**, pick a series and drag a painting onto the position you want.
+Use the grip on a touch screen, or open a painting and choose **Move to top**.
+**Set as series cover** pins that painting on the homepage. Open the pinned
+painting and choose **Use first painting as cover** to follow the order again.
+Save after making changes.
+
 `https://admin.jakemerioles.com` is for looking after the site: add, replace,
 reorder and remove paintings and photodump pictures, edit their details, mark
 them for sale, sold, featured or as the splash painting, edit the site text,
 and see who visited.
 
-Sign-in is GitHub. Only accounts that can push to this repository get in, and
-every Save is an ordinary commit made as the person signed in, so it publishes
+Sign-in is GitHub. Only accounts that can push to this repository get in.
+On the published dashboard each save is a commit made as the person signed in, so it publishes
 the same way as any other push and shows up in the history. Removing someone
 as a collaborator removes their access.
 

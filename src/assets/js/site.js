@@ -44,7 +44,8 @@ if (tabs.length) {
   const sections = $$(".series");
   const pick = () => {
     const hash = decodeURIComponent(location.hash.slice(1));
-    const wanted = hash === "digital" ? "digital-portraits" : hash;
+    const aliases = { digital: "digital-paintings", "digital-portraits": "digital-paintings", mural: "murals" };
+    const wanted = aliases[hash] || hash;
     const name = sections.some((s) => s.id === wanted) ? wanted : sections[0].id;
     sections.forEach((s) => { s.hidden = s.id !== name; });
     tabs.forEach((a) => {
@@ -70,6 +71,7 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
   const stage = $(".lb-image", dialog);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const inquire = $(".lb-inquire", dialog);
+  const inShop = Boolean($(".grid-shop"));
   let order = [];
   let index = 0;
 
@@ -115,10 +117,15 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
     $(".lb-title", dialog).textContent = w.title;
     $(".lb-meta", dialog).textContent = w.details;
     $(".lb-series", dialog).textContent = w.series;
-    $(".lb-price", dialog).textContent = w.forSale ? w.price : "";
-    inquire.hidden = !w.forSale || w.sold;
-    inquire.textContent = w.isPrint ? "Inquire about this print" : "Inquire about this painting";
-    inquire.href = `contact.html?work=${encodeURIComponent(id)}`;
+    const available = inShop && w.forSale && !w.sold;
+    $(".lb-price", dialog).textContent = inShop ? w.price : "";
+    inquire.hidden = !available;
+    if (available) {
+      inquire.textContent = w.isPrint ? "Inquire about this print" : "Inquire about this painting";
+      inquire.href = `contact.html?work=${encodeURIComponent(id)}`;
+    } else {
+      inquire.removeAttribute("href");
+    }
     const many = order.length > 1;
     $(".lb-prev", dialog).hidden = !many;
     $(".lb-next", dialog).hidden = !many;

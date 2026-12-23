@@ -46,6 +46,18 @@ main#view { padding: 10px; }
 .card .name { padding: 5px 7px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .marks { padding: 0 7px 6px; color: var(--soft); font-size: 14px; min-height: 1.35em; }
 .card.add { align-items: center; justify-content: center; min-height: 150px; font-size: 40px; color: var(--soft); border-style: dashed; }
+.sort-tip { color: var(--soft); font-size: 15px; margin: 0 0 12px; }
+.card[data-painting] { position: relative; cursor: grab; user-select: none; }
+.card.dragging { opacity: .45; cursor: grabbing; }
+.card.drop-target { outline: 2px solid var(--ink); outline-offset: 2px; }
+.grip {
+  position: absolute; top: 5px; right: 5px; border-radius: 3px;
+  display: grid; place-items: center; width: 32px; height: 32px;
+  background: var(--paper); touch-action: none; font-size: 22px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:not(:hover):not(:focus-visible) .grip { opacity: 0; }
+}
 body.is-dropping .card.add { border-color: var(--ink); color: var(--ink); }
 
 dialog {

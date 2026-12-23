@@ -216,7 +216,7 @@ def clean_catalog(catalog, note):
             "id": wid,
             "title": text(w.get("title"), 120, "title", required=True),
             "series": w["series"],
-            "year": whole(w.get("year"), 1900, 2100, "year"),
+            "year": None if w.get("year") is None else whole(w["year"], 1900, 2100, "year"),
             "medium": text(w.get("medium"), 80, "medium"),
             "size": None if w.get("size") is None else text(w["size"], 40, "size"),
             "forSale": w["forSale"],
@@ -231,6 +231,14 @@ def clean_catalog(catalog, note):
     if note is not None:
         result["_note"] = note
     result["series"] = series
+    covers = catalog.get("covers", {})
+    membership = {w["id"]: w["series"] for w in out}
+    if not isinstance(covers, dict) or any(
+        not isinstance(wid, str) or membership.get(wid) != name
+        for name, wid in covers.items()
+    ):
+        raise Invalid("series cover")
+    result["covers"] = covers
     result["works"] = out
     return result
 
@@ -333,22 +341,7 @@ def save(token, login, payload):
     old_site = read_json(token, "content/site.json", base)
     catalog = clean_catalog(payload.get("catalog"), old_catalog.get("_note"))
     site = clean_site(payload.get("site"), old_site, catalog)
-
-    uploads = {}
-    files = payload.get("files") or {}
-    if not isinstance(files, dict) or len(files) > 200:
-        raise Invalid("files")
-    for path, encoded in files.items():
-        folder, _, name = path.rpartition("/")
-        if folder + "/" not in (WORKS_DIR, JOURNAL_DIR) or not IMAGE_RE.match(name):
-            raise Invalid("file name")
-        try:
-            raw = base64.b64decode(encoded, validate=True)
-        except Exception:
-            raise Invalid("file") from None
-        if raw[:3] != b"\xff\xd8\xff" or len(raw) > MAX_IMAGE:
-            raise Invalid("file must be a JPEG under 4 MB")
-        uploads[path] = encoded
+    uploads = clean_uploads(payload)
 
     commit = gh("GET", f"/repos/{REPO}/git/commits/{base}", token)
     tree = gh("GET", f"/repos/{REPO}/git/trees/{commit['tree']['sha']}?recursive=1", token)
@@ -394,6 +387,23 @@ def save(token, login, payload):
 # ---------------------------------------------------------------- live revision
 
 live_cache = {"at": 0.0, "value": ""}
+
+
+def clean_uploads(payload):
+    files = payload.get("files") or {}
+    if not isinstance(files, dict) or len(files) > 200:
+        raise Invalid("files")
+    for path, encoded in files.items():
+        folder, _, name = path.rpartition("/")
+        if folder + "/" not in (WORKS_DIR, JOURNAL_DIR) or not IMAGE_RE.fullmatch(name):
+            raise Invalid("file name")
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except Exception:
+            raise Invalid("file") from None
+        if raw[:3] != b"\xff\xd8\xff" or len(raw) > MAX_IMAGE:
+            raise Invalid("file must be a JPEG under 4 MB")
+    return files
 
 
 def live_revision():
@@ -538,6 +548,8 @@ class Hits(Base):
 
 
 class Admin(Base):
+    workspace = None
+
     def cookie(self, name):
         for part in (self.headers.get("Cookie") or "").split(";"):
             key, _, value = part.strip().partition("=")
@@ -575,10 +587,17 @@ class Admin(Base):
         if not session:
             return self.json(401, {"error": "signed out"})
         try:
+            if self.workspace and "github" not in query:
+                if path == "/api/state":
+                    return self.json(200, self.workspace.state())
+                if path.startswith("/api/image/"):
+                    image = self.workspace.image(path.removeprefix("/api/image/"))
+                    return self.send(404) if image is None else self.send(200, image, "image/jpeg")
             if path == "/api/state":
                 sha = head_sha(session["token"])
                 return self.json(200, {
                     "user": session["login"], "repo": REPO, "sha": sha, "live": live_revision(),
+                    "canEditLocal": bool(self.workspace),
                     "catalog": read_json(session["token"], "content/works.json", sha),
                     "site": read_json(session["token"], "content/site.json", sha),
                 })
@@ -620,6 +639,11 @@ class Admin(Base):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise Invalid("request")
+            if self.workspace and payload.get("local"):
+                sha = self.workspace.save(payload)
+                if sha is None:
+                    return self.json(409, {"error": "changed elsewhere"})
+                return self.json(200, {"sha": sha, "live": sha})
             sha = save(session["token"], session["login"], payload)
         except Invalid as err:
             return self.json(400, {"error": str(err)})

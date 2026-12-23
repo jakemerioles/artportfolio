@@ -163,6 +163,17 @@ button, input, textarea { font: inherit; color: inherit; }
   text-decoration: none; background: var(--paper-deep);
 }
 .work img { width: 100%; }
+.sold-photo { position: relative; display: block; }
+.sold-label {
+  position: absolute; inset: auto 0 0; pointer-events: none;
+  padding: 3rem 1.1rem .85rem; color: white; font-size: 1rem; line-height: 1.25;
+  text-align: right;
+  background: radial-gradient(ellipse 9rem 100% at bottom right, #000c, #0009 42%, transparent);
+}
+@media (hover: hover) {
+  .sold-photo + .cap { grid-template-columns: 1fr 2rem; }
+  .work .sold-label { z-index: 1; }
+}
 
 /* a plain black fade from the bottom, text sitting on the bottom edge */
 .cap {
@@ -353,13 +364,13 @@ button, input, textarea { font: inherit; color: inherit; }
 .contact-form { display: grid; gap: 1.4rem; max-width: 36rem; }
 .contact-form label { display: grid; gap: 0.4rem; color: var(--muted); }
 .contact-form input, .contact-form textarea {
-  width: 100%; padding: 0.55rem 0; background: transparent; border: 0;
+  width: 100%; padding: 0.55rem 0.75rem; background: var(--paper-deep); border: 0;
   border-bottom: 1px solid var(--ink); border-radius: 0;
   font-size: 1.125rem; letter-spacing: 0; text-transform: none; color: var(--ink);
 }
 .contact-form textarea { resize: vertical; }
 .contact-form input:focus, .contact-form textarea:focus { outline: 0; border-bottom-color: var(--lavender); box-shadow: 0 1px 0 var(--lavender); }
-.contact-form .button { justify-self: start; }
+.form-actions { display: flex; align-items: center; gap: 1rem; }
 .form-note { color: var(--muted); font-size: 0.95rem; font-style: italic; }
 
 /* ---------- footer ---------- */

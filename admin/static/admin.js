@@ -1,5 +1,5 @@
 // Dashboard for the portfolio. No dependencies.
-// Edits are held in the page until Save, which sends them as one commit.
+// Save writes to the selected local workspace or GitHub catalog.
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -61,7 +61,7 @@ async function api(path, body) {
 
 function content() {
   return {
-    catalog: { series: catalog.series, works: catalog.works },
+    catalog: { series: catalog.series, covers: catalog.covers, works: catalog.works },
     site: {
       statement: site.statement, bio: site.bio, features: site.features, contact: site.contact,
       featured: site.featured, hero: site.hero.work, journal: site.journal,
@@ -77,6 +77,7 @@ function refresh() {
   if (note) statusEl.textContent = note;
   else if (busy) statusEl.textContent = "Saving…";
   else if (changed) statusEl.textContent = "Unsaved";
+  else if (S.local) statusEl.textContent = "Saved locally";
   else if (S.live && S.live === S.sha) statusEl.textContent = "Live";
   else statusEl.textContent = "Publishing…";
 }
@@ -84,8 +85,19 @@ function say(message, bad = false) { note = message; noteBad = bad; refresh(); }
 function touched() { note = ""; noteBad = false; refresh(); }
 
 async function load() {
-  S = await api("/api/state");
+  const github = location.search === "?github=1";
+  const state = await api(github ? "/api/state?github=1" : "/api/state");
+  if (location.origin === "http://127.0.0.1:8000" && !github && !state.local) {
+    throw new Error("Restart the local admin server to load your workspace.");
+  }
+  S = state;
+  if ((S.local || S.canEditLocal) && !$("#mode")) {
+    saveBtn.textContent = S.local ? "Save locally" : "Save to GitHub";
+    $("#logout").before(h("a", { id: "mode", href: S.local ? "/?github=1" : "/" },
+      S.local ? "Edit GitHub" : "Edit locally"));
+  }
   catalog = S.catalog;
+  catalog.covers ??= {};
   site = S.site;
   loadedSha = S.sha;
   files = {};
@@ -102,7 +114,7 @@ async function save() {
   busy = true;
   say("");
   try {
-    const result = await api("/api/save", { base: S.sha, ...content(), files });
+    const result = await api("/api/save", { base: S.sha, local: !!S.local, ...content(), files });
     S.sha = result.sha;
     S.live = result.live;
     files = {};
@@ -136,7 +148,8 @@ setInterval(async () => {
 const WORKS = "src/assets/img/works/";
 const JOURNAL = "src/assets/img/journal/";
 const small = (name) => name.replace(".jpg", "-sm.jpg");
-const src = (path) => previews[path] || `https://raw.githubusercontent.com/${S.repo}/${loadedSha}/${path}`;
+const src = (path) => previews[path] || (S.local ? "/api/image/" + path :
+  `https://raw.githubusercontent.com/${S.repo}/${loadedSha}/${path}`);
 
 async function shrink(file, longest, quality) {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -287,11 +300,69 @@ editor.addEventListener("click", (event) => { if (event.target === editor) edito
 
 function marks(work) {
   const bits = [];
+  const cover = catalog.covers[work.series];
+  if (cover === work.id) bits.push("Cover");
+  else if (!cover && catalog.works.find(w => w.series === work.series) === work) bits.push("Auto cover");
   if (site.hero.work === work.id) bits.push("Splash");
   if (site.featured.includes(work.id)) bits.push("Featured");
   if (work.sold) bits.push("Sold");
   else if (work.forSale) bits.push(work.price ? `$${work.price.toLocaleString()}` : "For sale");
   return bits.join(" · ");
+}
+
+function reorder(work, target) {
+  if (!target || work === target || work.series !== target.series) return;
+  const group = catalog.works.filter(w => w.series === work.series);
+  const index = group.indexOf(target);
+  group.splice(group.indexOf(work), 1);
+  group.splice(index, 0, work);
+  let i = 0;
+  catalog.works = catalog.works.map(w => w.series === work.series ? group[i++] : w);
+  touched();
+  renderWorks();
+}
+
+function startDrag(event, work) {
+  if (!event.isPrimary || event.button !== 0 || busy) return;
+  if (event.pointerType !== "mouse" && !event.target.closest(".grip")) return;
+  const card = event.currentTarget;
+  card.setPointerCapture(event.pointerId);
+  let active = false, target, frame, x, y;
+  function track() {
+    const top = $(".bar").getBoundingClientRect().bottom;
+    const speed = y < top + 45 ? -14 : y > innerHeight - 45 ? 14 : 0;
+    if (speed) window.scrollBy(0, speed);
+    const next = document.elementFromPoint(x, y)?.closest("[data-painting]");
+    if (next !== target) {
+      target?.classList.remove("drop-target");
+      target = next;
+      if (target && target !== card && target.dataset.series === work.series)
+        target.classList.add("drop-target");
+    }
+    frame = requestAnimationFrame(track);
+  }
+  card.onpointermove = e => {
+    x = e.clientX;
+    y = e.clientY;
+    if (active || Math.hypot(x - event.clientX, y - event.clientY) < 6) return;
+    active = true;
+    card.classList.add("dragging");
+    track();
+  };
+  card.onlostpointercapture = card.onpointercancel = card.onpointerup = e => {
+    card.onlostpointercapture = card.onpointercancel = card.onpointerup = card.onpointermove = null;
+    if (!active) return;
+    cancelAnimationFrame(frame);
+    card.classList.remove("dragging");
+    target?.classList.remove("drop-target");
+    const block = click => click.stopImmediatePropagation();
+    card.addEventListener("click", block, {capture: true, once: true});
+    setTimeout(() => card.removeEventListener("click", block, true), 0);
+    if (e.type === "pointerup") {
+      const id = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-painting]")?.dataset.painting;
+      reorder(work, catalog.works.find(w => w.id === id));
+    }
+  };
 }
 
 function renderWorks() {
@@ -307,10 +378,13 @@ function renderWorks() {
       h("button", { "aria-label": "Add series", onclick: addSeries }, "+"),
       empty && catalog.series.length > 1 && h("button", { class: "danger", onclick: removeSeries }, "Remove series"),
     ),
+    h("p", { class: "sort-tip" }, "Drag within a series to reorder. On touch screens, drag the grip. Open a painting to set the series cover."),
     h("div", { class: "grid" },
       h("button", { class: "card add", "aria-label": "Add paintings", onclick: () => pick(addWorks, true) }, "+"),
-      shown.map((work) => h("button", { class: "card", onclick: () => editWork(work) },
-        h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy" }),
+      shown.map((work) => h("button", { class: "card", "data-painting": work.id, "data-series": work.series,
+        onpointerdown: e => startDrag(e, work), onclick: () => editWork(work) },
+        h("span", { class: "grip", "aria-hidden": "true" }, "⠿"),
+        h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy", ondragstart: e => e.preventDefault() }),
         h("span", { class: "name" }, work.title),
         h("span", { class: "marks" }, marks(work)),
       )),
@@ -347,13 +421,20 @@ function editWork(work) {
     },
   });
   const year = h("input", {
-    type: "number", min: "1900", max: "2100", step: "1", inputMode: "numeric", value: work.year,
+    type: "number", min: "1900", max: "2100", step: "1", inputMode: "numeric", value: work.year ?? "",
     oninput: (event) => {
+      if (!event.target.value) { work.year = null; touched(); return; }
       const n = parseInt(event.target.value, 10);
       if (n >= 1900 && n <= 2100) { work.year = n; touched(); }
     },
   });
-  const series = h("select", { onchange: (event) => { work.series = event.target.value; touched(); } },
+  const isCover = catalog.covers[work.series] === work.id;
+  const series = h("select", { onchange: (event) => {
+    if (isCover) delete catalog.covers[work.series];
+    work.series = event.target.value;
+    touched();
+    again();
+  } },
     catalog.series.map((name) => h("option", { value: name, selected: name === work.series }, name)));
   const inSeries = (other) => other.series === work.series;
 
@@ -383,6 +464,16 @@ function editWork(work) {
       }),
     ),
     h("div", { class: "row" },
+      h("button", { onclick: () => {
+        if (isCover) delete catalog.covers[work.series];
+        else catalog.covers[work.series] = work.id;
+        touched();
+        again();
+      } }, isCover ? "Use first painting as cover" : "Set as series cover"),
+      h("button", { onclick: () => {
+        reorder(work, catalog.works.find(inSeries));
+        editor.close();
+      } }, "Move to top"),
       h("button", { "aria-label": "Move earlier", onclick: () => move(catalog.works, work, -1, inSeries) }, "←"),
       h("button", { "aria-label": "Move later", onclick: () => move(catalog.works, work, 1, inSeries) }, "→"),
       h("button", { onclick: () => pick(async ([file]) => {
@@ -393,6 +484,7 @@ function editWork(work) {
         again();
       }, false) }, "Replace image"),
       h("button", { class: "danger", disabled: isSplash, onclick: () => {
+        if (isCover) delete catalog.covers[work.series];
         catalog.works = catalog.works.filter((w) => w !== work);
         site.featured = site.featured.filter((id) => id !== work.id);
         touched();

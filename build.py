@@ -62,13 +62,19 @@ def tile(w, shop=False):
     lines = [f'<span class="cap-title">{e(w["title"])}</span>']
     if shop:
         lines.append(f'<span class="cap-meta">{e(meta_line(w))}</span>')
-        lines.append(f'<span class="cap-price">{e(price(w))}</span>')
-    else:
+        if not w.get("sold"):
+            lines.append(f'<span class="cap-price">{e(price(w))}</span>')
+    elif w.get("year"):
         lines.append(f'<span class="cap-meta">{e(str(w["year"]))}</span>')
-    return (
-        f'<a class="work" href="assets/img/works/{w["image"]}" data-work="{w["id"]}">'
+    alt = ", ".join(filter(None, (w["title"], w["medium"].lower())))
+    photo = (
         f'<img src="assets/img/works/{small}" width="{w["width"]}" height="{w["height"]}" '
-        f'loading="lazy" alt="{e(w["title"])}, {e(w["medium"].lower())}">'
+        f'loading="lazy" alt="{e(alt)}">'
+    )
+    if shop and w.get("sold"):
+        photo = f'<span class="sold-photo">{photo}<span class="sold-label">Sold</span></span>'
+    return (
+        f'<a class="work" href="assets/img/works/{w["image"]}" data-work="{w["id"]}">{photo}'
         f'<span class="cap">{"".join(lines)}</span></a>'
     )
 
@@ -98,7 +104,8 @@ def page_home():
     for s in series_names:
         group = [w for w in works if w["series"] == s]
         if group:
-            cover = group[0]
+            chosen = catalog.get("covers", {}).get(s)
+            cover = next((w for w in group if w["id"] == chosen), group[0])
             picture = (f'<img src="assets/img/works/{cover["image"].replace(".jpg", "-sm.jpg")}" '
                        f'loading="lazy" alt="{e(cover["title"])}">')
             count = "View series"
@@ -197,6 +204,22 @@ def main():
 
 
 def render_pages(preview=False):
+    # Optional local examples for Live Server only. Keep real inventory intact.
+    examples = ROOT / "content/sold-preview.json"
+    if not preview or not examples.exists():
+        return _render_pages(preview)
+    ids = set(json.loads(examples.read_text(encoding="utf-8")))
+    samples = [w for w in works if w["id"] in ids and not w["sold"]]
+    try:
+        for work in samples:
+            work["sold"] = True
+        _render_pages(preview)
+    finally:
+        for work in samples:
+            work["sold"] = False
+
+
+def _render_pages(preview):
     base = (SRC / "templates/base.html").read_text(encoding="utf-8")
     # stamp the stylesheet and script with their content hash so browsers never show a stale copy
     for asset in (() if preview else ("assets/css/site.css", "assets/js/site.js")):
