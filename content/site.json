@@ -64,9 +64,9 @@
     }
   },
   "hero": {
-    "image": "last-light.jpg",
-    "work": "last-light",
-    "position": "50% 55%"
+    "image": "after-sunset.jpg",
+    "work": "after-sunset",
+    "position": "50% 50%"
   },
   "featured": [],
   "portrait": {
