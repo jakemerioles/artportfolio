@@ -2285,20 +2285,6 @@
       "height": 2000
     },
     {
-      "id": "seismic-design-team",
-      "title": "",
-      "series": "Graphic Design",
-      "year": null,
-      "medium": "",
-      "size": null,
-      "forSale": false,
-      "sold": false,
-      "price": null,
-      "image": "seismic-design-team.jpg",
-      "width": 1600,
-      "height": 2000
-    },
-    {
       "id": "seismic-design",
       "title": "",
       "series": "Graphic Design",
@@ -2313,7 +2299,7 @@
       "height": 2000
     },
     {
-      "id": "men-s-volleyball",
+      "id": "seismic-design-team",
       "title": "",
       "series": "Graphic Design",
       "year": null,
@@ -2322,8 +2308,22 @@
       "forSale": false,
       "sold": false,
       "price": null,
-      "image": "men-s-volleyball.jpg",
-      "width": 2000,
+      "image": "seismic-design-team.jpg",
+      "width": 1600,
+      "height": 2000
+    },
+    {
+      "id": "blueprint",
+      "title": "",
+      "series": "Graphic Design",
+      "year": null,
+      "medium": "",
+      "size": null,
+      "forSale": false,
+      "sold": false,
+      "price": null,
+      "image": "blueprint.jpg",
+      "width": 1600,
       "height": 2000
     },
     {
@@ -2355,7 +2355,7 @@
       "height": 2000
     },
     {
-      "id": "blueprint",
+      "id": "men-s-volleyball",
       "title": "",
       "series": "Graphic Design",
       "year": null,
@@ -2364,8 +2364,8 @@
       "forSale": false,
       "sold": false,
       "price": null,
-      "image": "blueprint.jpg",
-      "width": 1600,
+      "image": "men-s-volleyball.jpg",
+      "width": 2000,
       "height": 2000
     },
     {
