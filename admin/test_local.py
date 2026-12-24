@@ -1,0 +1,115 @@
+"""Exercise one-click publishing with a disposable local Git remote."""
+import base64
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import local
+import server
+
+
+class PublishTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        self.ws = local.Workspace(root)
+        self.git = self.ws.git
+        self.git("init", "-b", "main")
+        self.git("config", "user.name", "Dashboard test")
+        self.git("config", "user.email", "test@example.org")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("init", "--bare", "remote.git")
+        self.git("remote", "add", "origin", "remote.git")
+        for name in ("works.json", "site.json"):
+            source = Path(__file__).resolve().parents[1] / "content" / name
+            dest = root / "content" / name
+            dest.parent.mkdir(exist_ok=True)
+            dest.write_bytes(source.read_bytes())
+        state = self.ws.state()
+        for path in server.images_used(state["catalog"], state["site"]):
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).touch()
+        self.git("add", "content", "src")
+        self.git("commit", "-m", "Initial")
+        self.git("push", "origin", "main")
+        (root / "unrelated.txt").write_text("Leave staged")
+        self.git("add", "unrelated.txt")
+        self.payload = dict(base=state["sha"], catalog=state["catalog"],
+                            site={**state["site"], "hero": state["site"]["hero"]["work"]})
+        self.payload["site"]["statement"] = "Updated statement"
+        self.fail_push = False
+
+    def run_git(self, *args):
+        if args[:2] == ("remote", "get-url"):
+            return f"https://github.com/{server.REPO}.git"
+        if args[0] == "push" and self.fail_push:
+            raise server.Invalid("Push failed")
+        return self.git(*args)
+
+    def publish(self):
+        with patch.object(self.ws, "git", self.run_git), patch.object(server, "live_revision", return_value=""):
+            return self.ws.publish(self.payload)
+
+    def test_upload_and_retry(self):
+        image = "dashboard-test.jpg"
+        path = server.JOURNAL_DIR + image
+        self.payload["files"] = {path: base64.b64encode(b"\xff\xd8\xfftest").decode()}
+        self.payload["site"]["journal"].append(dict(image=image, caption="", width=1, height=1))
+        self.fail_push = True
+        result = self.publish()
+        self.assertTrue(result["pending"])
+        self.assertTrue(self.ws.pending.exists())
+        self.assertEqual(self.ws.state()["site"]["statement"], "Updated statement")
+        self.assertIsNone(self.publish())
+        self.fail_push = False
+        self.payload.update(base=result["sha"], files={})
+        result = self.publish()
+        self.assertFalse(result["pending"])
+        self.assertEqual(result["revision"], self.git("rev-parse", "origin/main"))
+        self.assertEqual(self.git("diff", "--cached", "--name-only"), "unrelated.txt")
+        self.assertEqual(self.git("ls-tree", "--name-only", "origin/main", path), path)
+        self.assertEqual(json.loads(self.git("show", "origin/main:content/site.json")), self.ws.state()["site"])
+
+    def test_unpublished_commit_is_not_pushed(self):
+        self.git("commit", "-m", "Private local edit")
+        with self.assertRaisesRegex(server.Invalid, "history differ"):
+            self.publish()
+        self.assertEqual(self.payload["base"], self.ws.state()["sha"])
+
+    def test_shop_requires_gallery_membership(self):
+        self.payload["catalog"]["works"][0].update(series="", forSale=True)
+        with self.assertRaisesRegex(server.Invalid, "work series"):
+            self.publish()
+
+    def test_batch_sale_preserves_gallery_and_covers(self):
+        import runpy
+        build = runpy.run_path(str(Path(__file__).resolve().parents[1] / "build.py"))
+        items = self.payload["catalog"]["works"]
+        gallery = build["page_gallery"]()
+        home = build["page_home"]()
+        for work in items[:2]:
+            work.update(price=95, isPrint=True, sold=False, forSale=True)
+        self.assertFalse(self.publish()["pending"])
+        saved = self.ws.state()["catalog"]["works"]
+        self.assertEqual([w["id"] for w in saved], [w["id"] for w in build["works"]])
+        build["works"][:] = saved
+        self.assertEqual(build["page_gallery"](), gallery)
+        self.assertEqual(build["page_home"](), home)
+        shop = build["page_shop"]()
+        for item in saved[:2]:
+            key = 'data-work="' + item["id"] + '"'
+            self.assertEqual(shop["prints"].count(key), 1)
+            self.assertNotIn(key, shop["originals"])
+        self.assertIn("$95", shop["prints"])
+        saved[0]["sold"] = True
+        self.assertIn("Sold", build["page_shop"]()["prints"])
+        saved[1]["forSale"] = False
+        self.assertNotIn(key, build["page_shop"]()["prints"])
+        self.assertEqual(build["page_gallery"](), gallery)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -56,26 +56,47 @@ def viewer_details(w):
     return "\n".join(str(value) for value in (w.get("medium"), size, w.get("year")) if value)
 
 
-def tile(w, shop=False):
+def painting_grid(group, shop=False):
+    """Share row width in proportion to image widths at the same height."""
+    def shares(columns):
+        for start in range(0, len(group), columns):
+            row = group[start:start + columns]
+            ratios = [w["width"] / w["height"] for w in row]
+            # Leave the unused slots of a short last row empty.
+            total = sum(ratios) * columns / len(row)
+            yield from (ratio / total for ratio in ratios)
+
+    tiles = "".join(tile(w, shop, wide, narrow)
+                    for w, wide, narrow in zip(group, shares(4 if shop else 3), shares(2)))
+    return f'<div class="grid{" grid-shop" if shop else ""}">{tiles}</div>'
+
+
+def tile(w, shop, wide, narrow):
     """One painting in a grid. Links to the full image, so it works without JS."""
     small = w["image"].replace(".jpg", "-sm.jpg")
-    lines = [f'<span class="cap-title">{e(w["title"])}</span>']
+    lines = []
+    if w["title"]:
+        lines.append(f'<span class="cap-title">{e(w["title"])}</span>')
     if shop:
-        lines.append(f'<span class="cap-meta">{e(meta_line(w))}</span>')
-        if not w.get("sold"):
+        if meta_line(w):
+            lines.append(f'<span class="cap-meta">{e(meta_line(w))}</span>')
+        if w.get("isPrint") and not w.get("sold") and price(w):
             lines.append(f'<span class="cap-price">{e(price(w))}</span>')
     elif w.get("year"):
         lines.append(f'<span class="cap-meta">{e(str(w["year"]))}</span>')
-    alt = ", ".join(filter(None, (w["title"], w["medium"].lower())))
+    alt = ", ".join(filter(None, (w["title"] or w["series"], w["medium"].lower())))
+    caption = f'<span class="cap">{"".join(lines)}</span>' if lines else ""
     photo = (
         f'<img src="assets/img/works/{small}" width="{w["width"]}" height="{w["height"]}" '
         f'loading="lazy" alt="{e(alt)}">'
     )
-    if shop and w.get("sold"):
-        photo = f'<span class="sold-photo">{photo}<span class="sold-label">Sold</span></span>'
+    if shop and (w.get("sold") or (not w.get("isPrint") and price(w))):
+        label = "sold-label" if w.get("sold") else "original-price"
+        photo = f'<span class="shop-photo">{photo}<span class="{label}">{e(price(w))}</span></span>'
     return (
-        f'<a class="work" href="assets/img/works/{w["image"]}" data-work="{w["id"]}">{photo}'
-        f'<span class="cap">{"".join(lines)}</span></a>'
+        f'<a class="work" href="assets/img/works/{w["image"]}" data-work="{w["id"]}" '
+        f'style="--wide:{wide:.9f};--narrow:{narrow:.9f}">{photo}'
+        f'{caption}</a>'
     )
 
 
@@ -119,7 +140,8 @@ def page_home():
     p = site["portrait"]
     return dict(
         hero_image=hero["image"], hero_position=hero["position"],
-        hero_title=e(by_id[hero["work"]]["title"]), statement=e(site["statement"]),
+        hero_title=e(by_id[hero["work"]]["title"] or "Featured artwork"),
+        statement=e(site.get("homeStatement", site["statement"])),
         series_cards="".join(tiles),
         portrait=p["image"], portrait_position=p["position"], portrait_alt=e(p["alt"]),
     )
@@ -131,7 +153,7 @@ def page_gallery():
         group = [w for w in works if w["series"] == s]
         tabs.append(f'<a href="#{slug(s)}" data-series="{slug(s)}">{e(s)}</a>')
         body = (
-            f'<div class="grid">{"".join(tile(w) for w in group)}</div>' if group
+            painting_grid(group) if group
             else '<p class="empty">Work in this series is on its way.</p>'
         )
         sections.append(
@@ -143,11 +165,12 @@ def page_gallery():
 
 def page_shop():
     def listing(prints):
-        group = [w for w in works if w.get("forSale") and w.get("isPrint", False) == prints]
+        group = [w for w in works if w["series"] in series_names
+                 and w.get("forSale") and w.get("isPrint", False) == prints]
         if not group:
             kind = "prints" if prints else "originals"
             return f'<p class="empty">No {kind} are available right now.</p>'
-        return '<div class="grid grid-shop">' + "".join(tile(w, shop=True) for w in group) + "</div>"
+        return painting_grid(group, shop=True)
 
     return dict(originals=listing(False), prints=listing(True))
 
@@ -229,7 +252,7 @@ def _render_pages(preview):
     lightbox_data = json.dumps(
         {w["id"]: {k: w[k] for k in ("title", "series", "image", "width", "height", "forSale", "sold")}
          | {"meta": meta_line(w), "details": viewer_details(w), "price": price(w),
-            "isPrint": w.get("isPrint", False)} for w in works},
+            "isPrint": w.get("isPrint", False)} for w in works if w["series"] in series_names},
         ensure_ascii=False,
     ).replace("</", "<\\/")
     for filename, (title, build, body_class) in PAGES.items():

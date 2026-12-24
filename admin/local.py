@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import socket
+import subprocess
 import threading
 from pathlib import Path
 
@@ -13,6 +14,82 @@ class Workspace:
     def __init__(self, root):
         self.root = root
         self.lock = threading.RLock()
+        self.pending = root / ".git" / "dashboard-publish.json"
+
+    def git(self, *args):
+        import server
+        try:
+            return subprocess.run(
+                ["git", *args], cwd=self.root, check=True, capture_output=True,
+                text=True, encoding="utf-8", errors="replace", timeout=90,
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"},
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            ).stdout.strip()
+        except (OSError, subprocess.SubprocessError) as error:
+            raise server.Invalid(f"Git {args[0]} failed. Check GitHub access and retry.") from error
+
+    def dashboard_state(self):
+        import server
+        with self.lock:
+            return dict(self.state(), publish=True, pending=self.pending.exists(),
+                        revision=self.git("rev-parse", "HEAD"), live=server.live_revision())
+
+    def publish(self, payload):
+        """Save the dashboard files and push only the commit made for these edits."""
+        import server
+        with self.lock:
+            old = self.state()
+            if payload.get("base") != old["sha"]:
+                return None
+            branch = server.BRANCH
+            url = f"https://github.com/{server.REPO}.git"
+            if (self.git("branch", "--show-current") != branch or
+                    self.git("remote", "get-url", "origin") != url or
+                    self.git("remote", "get-url", "--push", "--all", "origin") != url):
+                raise server.Invalid(f"Switch to {server.REPO} on {branch} before saving.")
+            head = self.git("rev-parse", "HEAD")
+            previous = json.loads(self.pending.read_text()) if self.pending.exists() else {}
+            remote = self.git("ls-remote", "--exit-code", "origin", f"refs/heads/{branch}").split()[0]
+            if remote != head and not (previous.get("commit") == head and previous.get("base") == remote):
+                raise server.Invalid("Local and GitHub history differ. Sync main in VS Code before saving.")
+            if previous and previous["sha"] != old["sha"]:
+                raise server.Invalid("Local files changed since the failed save. Review them in VS Code.")
+
+            uploads = server.clean_uploads(payload)
+            paths = {"content/site.json", "content/works.json", *previous.get("files", [])}
+            paths.update(uploads)
+            if self.git("diff", "--cached", "--name-only", "--", *sorted(paths)):
+                raise server.Invalid("Unstage dashboard files in VS Code before saving.")
+            sha = self.save(payload, uploads)
+            if sha is None:
+                return None
+            state = self.state()
+            used = server.images_used(state["catalog"], state["site"])
+            pending = dict(sha=sha, base=remote, files=sorted(paths & used))
+            result = dict(sha=sha, live="", pending=True)
+            try:
+                self.pending.write_text(json.dumps(pending))
+                # Intent-to-add lets commit --only include new JPEGs without
+                # picking up unrelated staged changes from the editor.
+                if pending["files"]:
+                    self.git("add", "-N", "--", *pending["files"])
+                scope = ["content/site.json", "content/works.json", *pending["files"]]
+                if self.git("diff", "--name-only", "HEAD", "--", *scope):
+                    parent = head
+                    self.git("commit", "--only", "-m", "Update site content", "--", *scope)
+                    head = self.git("rev-parse", "HEAD")
+                    if (self.git("show", "-s", "--format=%P", head) != parent or
+                            set(self.git("diff", "--name-only", parent, head).splitlines()) - set(scope)):
+                        raise server.Invalid("Git history changed. Review the local commit before publishing.")
+                pending["commit"] = head
+                self.pending.write_text(json.dumps(pending))
+                if head != remote:
+                    self.git("push", "origin", f"{head}:refs/heads/{branch}")
+                self.pending.unlink()
+            except (server.Invalid, OSError) as error:
+                result["warning"] = f"Saved locally. {error}"
+                return result
+            return dict(sha=sha, revision=head, live=server.live_revision(), pending=False)
 
     def state(self):
         with self.lock:
@@ -30,7 +107,7 @@ class Workspace:
         file = self.root / path
         return file.read_bytes() if file.is_file() else None
 
-    def save(self, payload):
+    def save(self, payload, uploads=None):
         import server
         with self.lock:
             old = self.state()
@@ -38,7 +115,8 @@ class Workspace:
                 return None
             catalog = server.clean_catalog(payload.get("catalog"), old["catalog"].get("_note"))
             site = server.clean_site(payload.get("site"), old["site"], catalog)
-            uploads = server.clean_uploads(payload)
+            if uploads is None:
+                uploads = server.clean_uploads(payload)
             used = server.images_used(catalog, site)
             for path in used:
                 if path not in uploads and not (self.root / path).is_file():
@@ -76,7 +154,7 @@ def main():
     if os.name == "nt":
         load_windows_settings()
     os.environ["PUBLIC_URL"] = "http://127.0.0.1:8000"
-    os.environ["SITE_INTERNAL"] = "http://127.0.0.1:5500"
+    os.environ["SITE_INTERNAL"] = "https://jakemerioles.com"
     os.environ["DATA_DIR"] = str(Path.home() / ".artportfolio" / "admin-local")
     import server
 
@@ -95,7 +173,7 @@ def main():
         if not server.CLIENT_ID or not server.CLIENT_SECRET:
             print("GitHub sign-in needs GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.")
         else:
-            print("Saving edits local files. Use /?github=1 to edit GitHub instead.")
+            print("Save updates local files and publishes dashboard edits to GitHub.")
         try:
             dashboard.serve_forever()
         except KeyboardInterrupt:

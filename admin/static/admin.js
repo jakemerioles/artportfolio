@@ -1,5 +1,5 @@
 // Dashboard for the portfolio. No dependencies.
-// Save writes to the selected local workspace or GitHub catalog.
+// Local Save updates the workspace and publishes through GitHub.
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -35,6 +35,7 @@ let files = {};          // repo path -> base64 JPEG, waiting to be saved
 const previews = {};     // repo path -> blob: URL for images added in this session
 let tab = "works";
 let seriesFilter = "";
+let shopFilter = "all";
 let busy = false;
 let note = "";
 let noteBad = false;
@@ -63,7 +64,8 @@ function content() {
   return {
     catalog: { series: catalog.series, covers: catalog.covers, works: catalog.works },
     site: {
-      statement: site.statement, bio: site.bio, features: site.features, contact: site.contact,
+      homeStatement: site.homeStatement, statement: site.statement,
+      bio: site.bio, features: site.features, contact: site.contact,
       featured: site.featured, hero: site.hero.work, journal: site.journal,
     },
   };
@@ -72,33 +74,30 @@ const dirty = () => JSON.stringify(content()) !== saved || Object.keys(files).le
 
 function refresh() {
   const changed = dirty();
-  saveBtn.disabled = busy || !changed;
+  saveBtn.disabled = busy || (!changed && !S.pending);
+  saveBtn.textContent = S.pending ? "Retry publish" : "Save";
   statusEl.classList.toggle("is-bad", noteBad);
   if (note) statusEl.textContent = note;
   else if (busy) statusEl.textContent = "Saving…";
   else if (changed) statusEl.textContent = "Unsaved";
-  else if (S.local) statusEl.textContent = "Saved locally";
-  else if (S.live && S.live === S.sha) statusEl.textContent = "Live";
-  else statusEl.textContent = "Publishing…";
+  else if (S.pending) statusEl.textContent = "Saved locally · Publish pending";
+  else if (S.live && S.live === (S.revision || S.sha)) statusEl.textContent = "Live";
+  else statusEl.textContent = S.live ? "Publishing…" : "Checking live site…";
 }
 function say(message, bad = false) { note = message; noteBad = bad; refresh(); }
 function touched() { note = ""; noteBad = false; refresh(); }
 
 async function load() {
-  const github = location.search === "?github=1";
-  const state = await api(github ? "/api/state?github=1" : "/api/state");
-  if (location.origin === "http://127.0.0.1:8000" && !github && !state.local) {
+  const state = await api("/api/state");
+  if (location.origin === "http://127.0.0.1:8000" && !state.publish) {
     throw new Error("Restart the local admin server to load your workspace.");
   }
   S = state;
-  if ((S.local || S.canEditLocal) && !$("#mode")) {
-    saveBtn.textContent = S.local ? "Save locally" : "Save to GitHub";
-    $("#logout").before(h("a", { id: "mode", href: S.local ? "/?github=1" : "/" },
-      S.local ? "Edit GitHub" : "Edit locally"));
-  }
+  saveBtn.title = S.local ? "Save locally and publish to jakemerioles.com" : "Publish to jakemerioles.com";
   catalog = S.catalog;
   catalog.covers ??= {};
   site = S.site;
+  site.homeStatement ??= site.statement;
   loadedSha = S.sha;
   files = {};
   saved = JSON.stringify(content());
@@ -111,34 +110,41 @@ async function load() {
 }
 
 async function save() {
+  if (busy) return;
   busy = true;
+  view.inert = true;
+  $("#tabs").inert = true;
+  reloadBtn.disabled = $("#logout").disabled = true;
   say("");
   try {
-    const result = await api("/api/save", { base: S.sha, local: !!S.local, ...content(), files });
-    S.sha = result.sha;
-    S.live = result.live;
+    const result = await api("/api/save", { base: S.sha, publish: !!S.local, ...content(), files });
+    Object.assign(S, result);
     files = {};
     saved = JSON.stringify(content());
-    busy = false;
-    refresh();
+    if (result.warning) say(result.warning, true);
   } catch (error) {
-    busy = false;
     if (error.status === 409) {
       reloadBtn.hidden = false;
       say("Changed elsewhere", true);
     } else {
       say(error.message, true);
     }
+  } finally {
+    busy = false;
+    view.inert = false;
+    $("#tabs").inert = false;
+    reloadBtn.disabled = $("#logout").disabled = false;
+    refresh();
   }
 }
 
 // while a save is on its way to the live site, keep checking
 setInterval(async () => {
-  if (!S || busy || document.hidden || (S.live && S.live === S.sha)) return;
+  if (!S || busy || S.pending || document.hidden || S.live === (S.revision || S.sha)) return;
   try {
     const now = await api("/api/live");
     S.live = now.live;
-    if (now.sha !== S.sha && !dirty()) return load();
+    if (!S.local && now.sha !== S.sha && !dirty()) return load();
     refresh();
   } catch { /* try again next time */ }
 }, 20000);
@@ -188,7 +194,6 @@ function unique(base, taken) {
   for (let n = 2; taken.has(name); n++) name = `${base}-${n}`;
   return name;
 }
-const titleCase = (id) => id.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
 async function workImage(file, name) {
   const large = await shrink(file, 1800, 0.88);
@@ -200,15 +205,17 @@ async function workImage(file, name) {
 
 async function addWorks(list) {
   const added = [];
+  const series = seriesFilter || catalog.series[0];
   for (const file of list) {
     if (!file.type.startsWith("image/")) continue;
     try {
-      const id = unique(slug(file.name), new Set(catalog.works.map((w) => w.id)));
-      const picture = await workImage(file, `${id}.jpg`);
-      const like = catalog.works.find((w) => w.series === seriesFilter) || catalog.works[0] || {};
+      const base = slug(file.name);
+      const id = unique(base, new Set(catalog.works.map(w => w.id)));
+      const picture = await workImage(file, `${id}-${Date.now().toString(36)}.jpg`);
+      const like = catalog.works.find(w => w.series === series);
       const work = {
-        id, title: titleCase(id), series: seriesFilter || catalog.series[0], year: new Date().getFullYear(),
-        medium: like.medium || "", size: "", forSale: false, sold: false, price: null, ...picture,
+        id, title: "", series, year: new Date().getFullYear(),
+        medium: like?.medium || "", size: "", forSale: false, sold: false, price: null, ...picture,
       };
       catalog.works.unshift(work);
       added.push(work);
@@ -261,9 +268,10 @@ addEventListener("drop", (event) => {
   event.preventDefault();
   dragDepth = 0;
   document.body.classList.remove("is-dropping");
-  if (editor.open) return;
+  if (editor.open || busy) return;
   const list = [...event.dataTransfer.files];
   if (tab === "works") addWorks(list);
+  if (tab === "shop") say("Upload paintings in Works first, then choose them from the gallery.", true);
   if (tab === "photodump") addJournal(list);
 });
 
@@ -310,35 +318,45 @@ function marks(work) {
   return bits.join(" · ");
 }
 
-function reorder(work, target) {
-  if (!target || work === target || work.series !== target.series) return;
-  const group = catalog.works.filter(w => w.series === work.series);
-  const index = group.indexOf(target);
-  group.splice(group.indexOf(work), 1);
-  group.splice(index, 0, work);
+function reorder(moving, target, after = false) {
+  if (!target || moving.has(target) || !moving.size) return;
+  const group = catalog.works.filter(w => w.series === target.series);
+  const batch = group.filter(w => moving.has(w));
+  if (batch.length !== moving.size) return;
+  const rest = group.filter(w => !moving.has(w));
+  rest.splice(rest.indexOf(target) + Number(after), 0, ...batch);
   let i = 0;
-  catalog.works = catalog.works.map(w => w.series === work.series ? group[i++] : w);
+  catalog.works = catalog.works.map(w => w.series === target.series ? rest[i++] : w);
   touched();
   renderWorks();
 }
 
-function startDrag(event, work) {
+function startDrag(event, work, selection) {
   if (!event.isPrimary || event.button !== 0 || busy) return;
+  if (selection.size && !selection.has(work)) return;
   if (event.pointerType !== "mouse" && !event.target.closest(".grip")) return;
   const card = event.currentTarget;
+  const moving = selection.has(work) ? new Set(selection) : new Set([work]);
+  const sources = moving.size === 1 ? [card] :
+    [...view.querySelectorAll(".work-item:has(input:checked) .card")];
   card.setPointerCapture(event.pointerId);
-  let active = false, target, frame, x, y;
+  let active = false, target, frame, x, y, after;
+  function markDrop(x, y) {
+    const next = document.elementFromPoint(x, y)?.closest(".work-item")?.querySelector(".card");
+    if (target !== next) target?.classList.remove("drop-before", "drop-after");
+    target = next;
+    if (!target || sources.includes(target) || target.dataset.series !== work.series) return;
+    const bounds = target.getBoundingClientRect();
+    after = x > bounds.left + bounds.width / 2;
+    target.classList.toggle("drop-before", !after);
+    target.classList.toggle("drop-after", after);
+    return target.dataset.painting;
+  }
   function track() {
     const top = $(".bar").getBoundingClientRect().bottom;
     const speed = y < top + 45 ? -14 : y > innerHeight - 45 ? 14 : 0;
     if (speed) window.scrollBy(0, speed);
-    const next = document.elementFromPoint(x, y)?.closest("[data-painting]");
-    if (next !== target) {
-      target?.classList.remove("drop-target");
-      target = next;
-      if (target && target !== card && target.dataset.series === work.series)
-        target.classList.add("drop-target");
-    }
+    markDrop(x, y);
     frame = requestAnimationFrame(track);
   }
   card.onpointermove = e => {
@@ -346,27 +364,75 @@ function startDrag(event, work) {
     y = e.clientY;
     if (active || Math.hypot(x - event.clientX, y - event.clientY) < 6) return;
     active = true;
-    card.classList.add("dragging");
+    sources.forEach(source => source.classList.add("dragging"));
     track();
   };
   card.onlostpointercapture = card.onpointercancel = card.onpointerup = e => {
     card.onlostpointercapture = card.onpointercancel = card.onpointerup = card.onpointermove = null;
     if (!active) return;
     cancelAnimationFrame(frame);
-    card.classList.remove("dragging");
-    target?.classList.remove("drop-target");
+    const destination = e.type === "pointerup" && markDrop(e.clientX, e.clientY);
+    sources.forEach(source => source.classList.remove("dragging"));
+    target?.classList.remove("drop-before", "drop-after");
     const block = click => click.stopImmediatePropagation();
     card.addEventListener("click", block, {capture: true, once: true});
     setTimeout(() => card.removeEventListener("click", block, true), 0);
-    if (e.type === "pointerup") {
-      const id = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-painting]")?.dataset.painting;
-      reorder(work, catalog.works.find(w => w.id === id));
-    }
+    if (destination) reorder(moving, catalog.works.find(w => w.id === destination), after);
   };
 }
 
 function renderWorks() {
-  const shown = catalog.works.filter((w) => !seriesFilter || w.series === seriesFilter);
+  const shown = catalog.works.filter(w => w.series && (!seriesFilter || w.series === seriesFilter));
+  const selected = new Set();
+  const boxes = new Map();
+  let anchor;
+  const hint = h("span", { "aria-live": "polite" });
+  const clear = h("button", { onclick: () => {
+    selected.clear();
+    anchor = null;
+    syncSelection();
+  } }, "Clear selection");
+  function syncSelection() {
+    const first = selected.values().next().value;
+    clear.hidden = !first;
+    hint.textContent = first
+      ? selected.size + " selected in " + first.series + ". Drag a selected painting to the insertion line."
+      : "Check paintings in one series to move them together. On touch screens, drag the grip.";
+    for (const [work, box] of boxes) {
+      box.checked = selected.has(work);
+      box.disabled = !!first && work.series !== first.series;
+    }
+  }
+  function toggle(work, range) {
+    if (boxes.get(work).disabled) return;
+    if (range && anchor && anchor.series === work.series) {
+      const a = shown.indexOf(anchor), b = shown.indexOf(work);
+      for (const w of shown.slice(Math.min(a, b), Math.max(a, b) + 1))
+        if (w.series === work.series) selected.add(w);
+    } else {
+      if (selected.has(work)) selected.delete(work);
+      else selected.add(work);
+      anchor = selected.size ? work : null;
+    }
+    syncSelection();
+  }
+  function workCard(work, index) {
+    const label = work.title || work.series + " painting " + (index + 1);
+    const box = h("input", { type: "checkbox", "aria-label": "Select " + label,
+      onclick: e => toggle(work, e.shiftKey) });
+    boxes.set(work, box);
+    return h("div", { class: "work-item" }, box,
+      h("button", { class: "card", "data-painting": work.id, "data-series": work.series,
+        "aria-label": label, onpointerdown: e => startDrag(e, work, selected),
+        onclick: e => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || selected.size) toggle(work, e.shiftKey);
+          else editWork(work);
+        } },
+        h("span", { class: "grip", "aria-hidden": "true" }, "⠿"),
+        h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy", ondragstart: e => e.preventDefault() }),
+        h("span", { class: "name" }, work.title),
+        h("span", { class: "marks" }, marks(work))));
+  }
   const chip = (label, value) => h("button", {
     class: seriesFilter === value ? "is-active" : "", onclick: () => { seriesFilter = value; render(); },
   }, label);
@@ -378,18 +444,13 @@ function renderWorks() {
       h("button", { "aria-label": "Add series", onclick: addSeries }, "+"),
       empty && catalog.series.length > 1 && h("button", { class: "danger", onclick: removeSeries }, "Remove series"),
     ),
-    h("p", { class: "sort-tip" }, "Drag within a series to reorder. On touch screens, drag the grip. Open a painting to set the series cover."),
+    h("div", { class: "sort-tip row" }, hint, clear),
     h("div", { class: "grid" },
       h("button", { class: "card add", "aria-label": "Add paintings", onclick: () => pick(addWorks, true) }, "+"),
-      shown.map((work) => h("button", { class: "card", "data-painting": work.id, "data-series": work.series,
-        onpointerdown: e => startDrag(e, work), onclick: () => editWork(work) },
-        h("span", { class: "grip", "aria-hidden": "true" }, "⠿"),
-        h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy", ondragstart: e => e.preventDefault() }),
-        h("span", { class: "name" }, work.title),
-        h("span", { class: "marks" }, marks(work)),
-      )),
+      shown.map(workCard),
     ),
   );
+  syncSelection();
 }
 
 function addSeries() {
@@ -409,14 +470,113 @@ function removeSeries() {
   render();
 }
 
-function editWork(work) {
+function chooseShopImages() {
+  const selected = new Set();
+  const grid = h("div", { class: "grid" });
+  const search = h("input", { type: "text", placeholder: "Search by title or series",
+    "aria-label": "Search gallery", oninput: filter });
+  const price = h("input", { type: "number", min: 1, max: 10000000, step: 1,
+    placeholder: "Keep existing prices", inputMode: "numeric" });
+  const type = h("select", {},
+    h("option", { value: "original" }, "Originals"),
+    h("option", { value: "print", selected: shopFilter === "prints" }, "Prints"));
+  const add = h("button", { class: "primary", disabled: true, onclick: () => {
+    if (!price.reportValidity()) return;
+    for (const work of selected) {
+      work.forSale = true;
+      work.isPrint = type.value === "print";
+      if (price.value) work.price = price.valueAsNumber;
+    }
+    if (shopFilter !== "all") shopFilter = type.value === "print" ? "prints" : "originals";
+    touched();
+    editor.close();
+  } }, "Add to shop (0)");
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    const matches = catalog.works.filter(w => catalog.series.includes(w.series) &&
+      (w.title + " " + w.series).toLowerCase().includes(query));
+    grid.replaceChildren(...matches.map(work => {
+      const box = h("input", { type: "checkbox", checked: work.forSale || selected.has(work),
+        disabled: work.forSale, onchange: () => {
+          if (box.checked) selected.add(work);
+          else selected.delete(work);
+          add.disabled = !selected.size;
+          add.textContent = "Add to shop (" + selected.size + ")";
+        } });
+      const status = work.forSale ? "Already in shop" : work.sold ? "Sold" : work.series;
+      return h("label", { class: "card shop-choice" }, box,
+        h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy" }),
+        h("span", { class: "name" }, work.title), h("span", { class: "marks" }, status));
+    }));
+    if (!matches.length) grid.append("No matching works.");
+    grid.scrollTop = 0;
+  }
+  filter();
+  show(h("div", { class: "shop-picker" },
+    h("strong", {}, "Choose paintings from the gallery"), search,
+    h("div", { class: "fields" }, field("List as", type), field("Price each (USD, optional)", price)),
+    grid, h("div", { class: "row" },
+      h("button", { onclick: () => editor.close() }, "Cancel"),
+      h("span", { class: "spacer" }), add)));
+  search.focus();
+}
+
+function renderShop() {
+  const items = catalog.works.filter(w => w.forSale && catalog.series.includes(w.series));
+  const shown = items.filter(w => shopFilter === "all" || !!w.isPrint === (shopFilter === "prints"));
+  const filter = (label, key) => h("button", {
+    class: shopFilter === key ? "is-active" : "",
+    "aria-pressed": String(shopFilter === key),
+    onclick: () => { shopFilter = key; renderShop(); },
+  }, label);
+  view.replaceChildren(
+    h("div", { class: "chips shop-tools" },
+      filter("All", "all"), filter("Originals", "originals"), filter("Prints", "prints"),
+      h("span", { class: "spacer" }),
+      h("button", { class: "primary", onclick: chooseShopImages }, "Choose from gallery")),
+    h("p", { class: "sort-tip" }, "Choose one or more gallery paintings, then save to publish. Removing a listing keeps the painting in your gallery."),
+    shown.length ? h("div", { class: "grid" }, shown.map(work => {
+      const status = work.sold ? "Sold" : "Available";
+      return h("button", { class: "card", onclick: () => editWork(work, true) },
+        h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy" }),
+        h("span", { class: "name" }, work.title),
+        h("span", { class: "marks" }, work.isPrint ? "Print" : "Original", " · ", status),
+        h("span", { class: "listing-price" }, work.price ? "$" + work.price.toLocaleString("en-US") : "No price set"));
+    })) : h("button", { class: "shop-empty", onclick: chooseShopImages },
+      "+ Select paintings from the gallery"),
+  );
+}
+
+const paintingSizes = ['8" x 10"', '11" x 14"', '12" x 16"', '16" x 20"'];
+
+function sizeField(work) {
+  const isCustom = !!work.size && !paintingSizes.includes(work.size);
+  const custom = textInput(work, "size", {
+    value: isCustom ? work.size : "", maxLength: 40, hidden: !isCustom,
+    "aria-label": "Custom size", placeholder: "Enter dimensions",
+  });
+  const menu = h("select", { onchange: () => {
+    custom.hidden = menu.value !== "custom";
+    work.size = (custom.hidden ? menu.value : custom.value) || null;
+    if (!custom.hidden) custom.focus();
+    touched();
+  } },
+    h("option", { value: "" }, "No size"),
+    paintingSizes.map(size => h("option", { value: size }, size)),
+    h("option", { value: "custom" }, "Custom size…"));
+  menu.value = isCustom ? "custom" : work.size || "";
+  return h("div", {}, field("Size", menu), custom);
+}
+
+function editWork(work, shop = false) {
   const isSplash = site.hero.work === work.id;
-  const again = () => editWork(work);
+  const again = () => editWork(work, shop);
+  editor.scrollTop = 0;
   const price = h("input", {
-    type: "number", min: "0", step: "1", inputMode: "numeric", value: work.price ?? "",
+    type: "number", min: "0", max: "10000000", step: "1", inputMode: "numeric", value: work.price ?? "",
     oninput: (event) => {
-      const n = parseInt(event.target.value, 10);
-      work.price = Number.isFinite(n) && n >= 0 ? n : null;
+      if (!event.target.validity.valid) return;
+      work.price = event.target.value === "" ? null : event.target.valueAsNumber;
       touched();
     },
   });
@@ -439,59 +599,73 @@ function editWork(work) {
   const inSeries = (other) => other.series === work.series;
 
   show(
+    shop && h("div", { class: "listing-heading" }, "Gallery · " + work.series + " · Edits apply to both"),
     h("img", { src: src(WORKS + small(work.image)), alt: "" }),
     h("div", { class: "fields" },
-      field("Title", textInput(work, "title", { maxLength: 120 }), true),
-      field("Series", series),
+      field("Title", textInput(work, "title", { maxLength: 120, placeholder: "Add a title" }), true),
+      shop ? field("Listing type", h("select", { onchange: e => {
+        work.isPrint = e.target.value === "print";
+        if (shopFilter !== "all") shopFilter = work.isPrint ? "prints" : "originals";
+        touched();
+      } }, h("option", { value: "original", selected: !work.isPrint }, "Original"),
+      h("option", { value: "print", selected: !!work.isPrint }, "Print"))) : field("Series", series),
       field("Year", year),
       field("Medium", textInput(work, "medium", { maxLength: 80 })),
-      field("Size", textInput(work, "size", { maxLength: 40 })),
-      field("Price", price),
+      sizeField(work),
+      field("Price (USD)", price),
     ),
     h("div", { class: "checks" },
-      check("For sale", work.forSale, (on) => { work.forSale = on; touched(); }),
-      check("Print", !!work.isPrint, (on) => { work.isPrint = on; touched(); }),
+      check(shop ? "Show in shop" : "For sale", work.forSale, (on) => { work.forSale = on; touched(); }),
+      !shop && check("Print", !!work.isPrint, (on) => { work.isPrint = on; touched(); }),
       check("Sold", work.sold, (on) => { work.sold = on; touched(); }),
-      check("Featured", site.featured.includes(work.id), (on) => {
+      !shop && check("Featured", site.featured.includes(work.id), (on) => {
         site.featured = site.featured.filter((id) => id !== work.id);
         if (on) site.featured.push(work.id);
         touched();
       }),
-      check("Splash", isSplash, (on) => {
+      !shop && check("Splash", isSplash, (on) => {
         if (on) site.hero = { ...site.hero, work: work.id };
         touched();
         again();
       }),
     ),
     h("div", { class: "row" },
-      h("button", { onclick: () => {
+      !shop && h("button", { onclick: () => {
         if (isCover) delete catalog.covers[work.series];
         else catalog.covers[work.series] = work.id;
         touched();
         again();
       } }, isCover ? "Use first painting as cover" : "Set as series cover"),
-      h("button", { onclick: () => {
-        reorder(work, catalog.works.find(inSeries));
+      !shop && h("button", { onclick: () => {
+        reorder(new Set([work]), catalog.works.find(inSeries));
         editor.close();
       } }, "Move to top"),
-      h("button", { "aria-label": "Move earlier", onclick: () => move(catalog.works, work, -1, inSeries) }, "←"),
-      h("button", { "aria-label": "Move later", onclick: () => move(catalog.works, work, 1, inSeries) }, "→"),
-      h("button", { onclick: () => pick(async ([file]) => {
+      !shop && h("button", { "aria-label": "Move earlier", onclick: () => move(catalog.works, work, -1, inSeries) }, "←"),
+      !shop && h("button", { "aria-label": "Move later", onclick: () => move(catalog.works, work, 1, inSeries) }, "→"),
+      !shop && h("button", { onclick: () => pick(async ([file]) => {
         try {
           Object.assign(work, await workImage(file, `${work.id}-${Date.now().toString(36)}0.jpg`));
           touched();
         } catch { say("Couldn't read that image", true); }
         again();
       }, false) }, "Replace image"),
-      h("button", { class: "danger", disabled: isSplash, onclick: () => {
+      h("button", { class: "danger", disabled: !shop && isSplash, onclick: () => {
+        if (shop) {
+          work.forSale = false;
+          touched();
+          editor.close();
+          return;
+        }
         if (isCover) delete catalog.covers[work.series];
         catalog.works = catalog.works.filter((w) => w !== work);
         site.featured = site.featured.filter((id) => id !== work.id);
         touched();
         editor.close();
-      } }, "Delete"),
+      } }, shop ? "Remove from shop" : "Delete"),
       h("span", { class: "spacer" }),
-      h("button", { class: "primary", onclick: () => editor.close() }, "Done"),
+      h("button", { class: "primary", onclick: () => {
+        if (price.reportValidity()) editor.close();
+      } }, "Done"),
     ),
   );
 }
@@ -531,7 +705,11 @@ function editPhoto(item) {
 
 function renderSite() {
   const c = site.contact;
-  const statement = h("textarea", { rows: 5, value: site.statement, oninput: (e) => { site.statement = e.target.value; touched(); } });
+  const statement = (label, key, rows) => [
+    h("h2", {}, h("label", { htmlFor: key }, label)),
+    h("textarea", { id: key, rows, maxLength: 3000, value: site[key],
+      oninput: e => { site[key] = e.target.value; touched(); } }),
+  ];
   const bio = h("textarea", {
     rows: 8, value: site.bio.join("\n\n"),
     oninput: (e) => { site.bio = e.target.value.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean); touched(); },
@@ -548,7 +726,8 @@ function renderSite() {
     textInput(f, "url", { class: "url", type: "url", placeholder: "Link", "aria-label": "Link" }),
   );
   view.replaceChildren(h("div", { class: "form" },
-    h("h2", {}, "Statement"), statement,
+    statement("Homepage statement", "homeStatement", 4),
+    statement("About statement", "statement", 8),
     h("h2", {}, "Bio"), bio,
     h("h2", {}, "Features"),
     site.features.map(feature),
@@ -650,6 +829,7 @@ async function renderVisitors() {
 function render() {
   if (!S) return;
   if (tab === "works") renderWorks();
+  if (tab === "shop") renderShop();
   if (tab === "photodump") renderPhotodump();
   if (tab === "site") renderSite();
   if (tab === "visitors") renderVisitors();

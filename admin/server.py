@@ -214,7 +214,7 @@ def clean_catalog(catalog, note):
             raise Invalid("work flags")
         out.append({
             "id": wid,
-            "title": text(w.get("title"), 120, "title", required=True),
+            "title": text(w.get("title", ""), 120, "title"),
             "series": w["series"],
             "year": None if w.get("year") is None else whole(w["year"], 1900, 2100, "year"),
             "medium": text(w.get("medium"), 80, "medium"),
@@ -234,7 +234,7 @@ def clean_catalog(catalog, note):
     covers = catalog.get("covers", {})
     membership = {w["id"]: w["series"] for w in out}
     if not isinstance(covers, dict) or any(
-        not isinstance(wid, str) or membership.get(wid) != name
+        name not in series or not isinstance(wid, str) or membership.get(wid) != name
         for name, wid in covers.items()
     ):
         raise Invalid("series cover")
@@ -250,7 +250,9 @@ def clean_site(incoming, current, catalog):
     site = dict(current)
     by_id = {w["id"]: w for w in catalog["works"]}
 
-    site["statement"] = text(incoming.get("statement"), 3000, "statement")
+    site["homeStatement"] = text(incoming.get("homeStatement", current.get("homeStatement", current["statement"])),
+                                 3000, "homepage statement")
+    site["statement"] = text(incoming.get("statement"), 3000, "about statement")
     bio = incoming.get("bio")
     if not isinstance(bio, list) or len(bio) > 20:
         raise Invalid("bio")
@@ -409,7 +411,9 @@ def clean_uploads(payload):
 def live_revision():
     if time.time() - live_cache["at"] > 10:
         try:
-            with urllib.request.urlopen(f"{SITE_INTERNAL}/version.txt", timeout=3) as response:
+            request = urllib.request.Request(f"{SITE_INTERNAL}/version.txt",
+                                             headers={"User-Agent": "artportfolio-admin/1.0"})
+            with urllib.request.urlopen(request, timeout=3) as response:
                 value = response.read(64).decode("ascii", "replace").strip()
         except Exception:
             value = ""
@@ -587,9 +591,11 @@ class Admin(Base):
         if not session:
             return self.json(401, {"error": "signed out"})
         try:
-            if self.workspace and "github" not in query:
+            if self.workspace:
                 if path == "/api/state":
-                    return self.json(200, self.workspace.state())
+                    return self.json(200, self.workspace.dashboard_state())
+                if path == "/api/live":
+                    return self.json(200, {"live": live_revision()})
                 if path.startswith("/api/image/"):
                     image = self.workspace.image(path.removeprefix("/api/image/"))
                     return self.send(404) if image is None else self.send(200, image, "image/jpeg")
@@ -597,7 +603,6 @@ class Admin(Base):
                 sha = head_sha(session["token"])
                 return self.json(200, {
                     "user": session["login"], "repo": REPO, "sha": sha, "live": live_revision(),
-                    "canEditLocal": bool(self.workspace),
                     "catalog": read_json(session["token"], "content/works.json", sha),
                     "site": read_json(session["token"], "content/site.json", sha),
                 })
@@ -607,6 +612,8 @@ class Admin(Base):
                 days = int(query.get("days", ["30"])[0])
                 offset = int(query.get("tz", ["0"])[0])
                 return self.json(200, visitors(days, offset))
+        except Invalid as err:
+            return self.json(400, {"error": str(err)})
         except GitHubError as err:
             return self.json(502, {"error": str(err)})
         except ValueError:
@@ -639,11 +646,13 @@ class Admin(Base):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise Invalid("request")
-            if self.workspace and payload.get("local"):
-                sha = self.workspace.save(payload)
-                if sha is None:
+            if self.workspace:
+                if payload.get("publish") is not True:
+                    raise Invalid("Refresh the dashboard to use Save and publish.")
+                result = self.workspace.publish(payload)
+                if result is None:
                     return self.json(409, {"error": "changed elsewhere"})
-                return self.json(200, {"sha": sha, "live": sha})
+                return self.json(200, result)
             sha = save(session["token"], session["login"], payload)
         except Invalid as err:
             return self.json(400, {"error": str(err)})

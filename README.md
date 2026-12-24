@@ -52,15 +52,25 @@ five minutes (the rules do not survive a reboot). To apply it by hand:
 ## Dashboard
 
 The desktop launcher opens the [local dashboard](http://127.0.0.1:8000/).
-Sign in with GitHub and use **Save locally** to update the files in this
-checkout. The gallery watcher refreshes Live Server. **Edit GitHub** opens
-the separate published catalog, where saving commits to GitHub.
+Sign in with GitHub and press **Save** to update this checkout and publish
+to jakemerioles.com. The gallery watcher refreshes Live Server. Local Git
+commits the two content files and any new dashboard images, then pushes to
+main with your configured Git credentials. Other staged files stay staged.
+Start with main synced to GitHub. If a push fails after the local write,
+use **Retry publish**. **Live** means the website reports the saved commit.
 
 In **Works**, pick a series and drag a painting onto the position you want.
 Use the grip on a touch screen, or open a painting and choose **Move to top**.
 **Set as series cover** pins that painting on the homepage. Open the pinned
 painting and choose **Use first painting as cover** to follow the order again.
 Save after making changes.
+
+In **Shop**, click **Choose from gallery** and check one or more paintings.
+Choose Originals or Prints and optionally set a shared price in whole US
+dollars. **Add to shop** marks those gallery entries for sale. Edit prices
+individually by opening a listing. **Sold** keeps it visible without an
+inquiry button. **Remove from shop** leaves it in the gallery. **Save**
+publishes all dashboard changes. Upload new gallery photos in **Works**.
 
 `https://admin.jakemerioles.com` is for looking after the site: add, replace,
 reorder and remove paintings and photodump pictures, edit their details, mark

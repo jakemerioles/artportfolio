@@ -84,7 +84,7 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
     img.src = `assets/img/works/${w.image}`;
     img.width = w.width;
     img.height = w.height;
-    img.alt = w.title;
+    img.alt = w.title || w.series;
     if (dialog.open) {
       // Leave the current painting in place while the next image loads.
       try {
@@ -115,6 +115,7 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
       stage.replaceChildren(layer);
     }
     $(".lb-title", dialog).textContent = w.title;
+    $(".lb-title", dialog).hidden = !w.title;
     $(".lb-meta", dialog).textContent = w.details;
     $(".lb-series", dialog).textContent = w.series;
     const available = inShop && w.forSale && !w.sold;
@@ -168,8 +169,11 @@ if (form) {
   if (asked && dataEl) {
     const w = JSON.parse(dataEl.textContent)[asked];
     if (w) {
-      subject.value = `Inquiry: ${w.title}`;
-      form.elements.message.value = `Hello, I am interested in “${w.title}” (${w.meta}).\n\n`;
+      subject.value = w.title ? `Inquiry: ${w.title}` : `Artwork inquiry · ${w.series}`;
+      const artwork = w.title ? `“${w.title}”` : (w.isPrint ? "this print" : "this painting");
+      const details = w.meta ? ` (${w.meta})` : "";
+      const reference = w.title ? "" : "\n" + new URL("assets/img/works/" + w.image, location.href).href;
+      form.elements.message.value = `Hello, I am interested in ${artwork}${details}.${reference}\n\n`;
     }
   }
   form.addEventListener("submit", (event) => {

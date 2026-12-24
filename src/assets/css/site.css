@@ -154,25 +154,32 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* ---------- painting grids ---------- */
 
-.grid { columns: 3; column-gap: var(--gap); padding: 0 var(--gutter); }
-.grid-shop { columns: 4; }
+.grid {
+  --spaces: 2;
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  gap: var(--gap); padding: 0 var(--gutter);
+}
+.grid-shop { --spaces: 3; }
 
 .work {
+  /* Allow for subpixel rounding when the browser decides where to wrap. */
+  flex: none; min-width: 0;
+  width: calc((100% - var(--spaces) * var(--gap)) * var(--wide) - .05px);
   position: relative; display: block; overflow: hidden;
-  break-inside: avoid; margin-bottom: var(--gap);
   text-decoration: none; background: var(--paper-deep);
 }
 .work img { width: 100%; }
-.sold-photo { position: relative; display: block; }
-.sold-label {
+.shop-photo { position: relative; display: block; }
+.sold-label, .original-price {
   position: absolute; inset: auto 0 0; pointer-events: none;
   padding: 3rem 1.1rem .85rem; color: white; font-size: 1rem; line-height: 1.25;
   text-align: right;
   background: radial-gradient(ellipse 9rem 100% at bottom right, #000c, #0009 42%, transparent);
 }
 @media (hover: hover) {
-  .sold-photo + .cap { grid-template-columns: 1fr 2rem; }
-  .work .sold-label { z-index: 1; }
+  .shop-photo + .cap { grid-template-columns: minmax(0, 1fr) 2rem; overflow-wrap: anywhere; }
+  #originals .shop-photo:has(.original-price) + .cap { grid-template-columns: minmax(0, 1fr) 4em; }
+  .sold-label, .original-price { z-index: 1; }
 }
 
 /* a plain black fade from the bottom, text sitting on the bottom edge */
@@ -196,7 +203,6 @@ button, input, textarea { font: inherit; color: inherit; }
     position: static; padding: 0.6rem 0 0; background: none; color: var(--ink); opacity: 1;
   }
   .cap-meta { color: var(--muted); opacity: 1; }
-  .work { margin-bottom: calc(var(--gap) + 1rem); }
 }
 
 .notfound { padding: 0 var(--gutter); min-height: 30vh; }
@@ -462,9 +468,8 @@ html:has(.lightbox[open]) {
 /* ---------- smaller screens ---------- */
 
 @media (max-width: 900px) {
-  .grid { columns: 2; }
+  .work { width: calc((100% - var(--gap)) * var(--narrow) - .05px); }
   .dump-wall { columns: 3; }
-  .grid-shop { columns: 2; }
   .contact { grid-template-columns: 1fr; }
   .series-cards { grid-template-columns: repeat(2, 1fr); }
   .feature-list li > * { grid-template-columns: 1fr auto; gap: .4rem .75rem; }
@@ -499,7 +504,7 @@ html:has(.lightbox[open]) {
 }
 
 @media (max-width: 460px) {
-  .grid:not(.grid-shop) { columns: 1; }
+  .grid:not(.grid-shop) .work { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
