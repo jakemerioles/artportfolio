@@ -248,6 +248,27 @@ def clean_site(incoming, current, catalog):
     if not isinstance(incoming, dict):
         raise Invalid("site")
     site = dict(current)
+    if "shop" in incoming:
+        shop = incoming["shop"]
+        if not isinstance(shop, dict) or "shop" not in current:
+            raise Invalid("shop")
+        site["shop"] = {}
+        for section, fields in current["shop"].items():
+            changes = shop.get(section, {})
+            if not isinstance(changes, dict):
+                raise Invalid(section)
+            cleaned = {}
+            for key, previous in fields.items():
+                value = changes.get(key, previous)
+                if key == "enabled":
+                    if not isinstance(value, bool):
+                        raise Invalid(section + " availability")
+                    cleaned[key] = value
+                else:
+                    optional = key in {"Discount", "Paper", "Slots", "Materials and pricing"}
+                    limit = 160 if section == "labels" else 3000
+                    cleaned[key] = text(value, limit, section + " " + key, required=not optional)
+            site["shop"][section] = cleaned
     by_id = {w["id"]: w for w in catalog["works"]}
 
     site["homeStatement"] = text(incoming.get("homeStatement", current.get("homeStatement", current["statement"])),

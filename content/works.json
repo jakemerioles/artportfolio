@@ -53,7 +53,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 200,
+      "price": 230,
       "image": "tower-study-i.jpg",
       "width": 1553,
       "height": 2000
@@ -67,7 +67,7 @@
       "size": "8\" x 10\"",
       "forSale": true,
       "sold": false,
-      "price": 150,
+      "price": 180,
       "image": "tower-study-ii.jpg",
       "width": 1598,
       "height": 2000
@@ -81,7 +81,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 220,
+      "price": 250,
       "image": "hillside.jpg",
       "width": 2000,
       "height": 1485
@@ -95,7 +95,7 @@
       "size": "16\" x 20\"",
       "forSale": true,
       "sold": false,
-      "price": 280,
+      "price": 310,
       "image": "colonnade.jpg",
       "width": 2000,
       "height": 1599
@@ -431,7 +431,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 180,
+      "price": 210,
       "image": "blue-grove.jpg",
       "width": 1572,
       "height": 2000
@@ -445,7 +445,7 @@
       "size": "11\" x 14\"",
       "forSale": true,
       "sold": false,
-      "price": 180,
+      "price": 210,
       "image": "forest-path.jpg",
       "width": 1575,
       "height": 2000
@@ -459,7 +459,7 @@
       "size": "11\" x 14\"",
       "forSale": true,
       "sold": false,
-      "price": 250,
+      "price": 280,
       "image": "glass-walls.jpg",
       "width": 1574,
       "height": 2000
@@ -473,7 +473,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 250,
+      "price": 280,
       "image": "concrete-stairs.jpg",
       "width": 1490,
       "height": 2000
@@ -487,7 +487,7 @@
       "size": "16\" x 20\"",
       "forSale": true,
       "sold": false,
-      "price": 250,
+      "price": 280,
       "image": "chapel.jpg",
       "width": 2000,
       "height": 1590
@@ -501,7 +501,7 @@
       "size": "8\" x 10\"",
       "forSale": true,
       "sold": false,
-      "price": 100,
+      "price": 130,
       "image": "tower-in-evening-light.jpg",
       "width": 1601,
       "height": 2000
@@ -515,7 +515,7 @@
       "size": "8\" x 10\"",
       "forSale": true,
       "sold": false,
-      "price": 150,
+      "price": 180,
       "image": "the-facade.jpg",
       "width": 2000,
       "height": 1601
@@ -529,7 +529,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 250,
+      "price": 280,
       "image": "across-the-green.jpg",
       "width": 2000,
       "height": 1555
@@ -543,7 +543,7 @@
       "size": "11\" x 14\"",
       "forSale": true,
       "sold": false,
-      "price": 180,
+      "price": 210,
       "image": "tree-trunks.jpg",
       "width": 1567,
       "height": 2000
@@ -557,7 +557,7 @@
       "size": "11\" x 14\"",
       "forSale": true,
       "sold": false,
-      "price": 180,
+      "price": 210,
       "image": "harbor.jpg",
       "width": 2000,
       "height": 1564
@@ -571,7 +571,7 @@
       "size": "11\" x 14\"",
       "forSale": true,
       "sold": false,
-      "price": 150,
+      "price": 180,
       "image": "red-roof.jpg",
       "width": 2000,
       "height": 1552
@@ -585,7 +585,7 @@
       "size": "11\" x 14\"",
       "forSale": true,
       "sold": false,
-      "price": 160,
+      "price": 190,
       "image": "campus-view.jpg",
       "width": 2000,
       "height": 1549
@@ -599,7 +599,7 @@
       "size": "16\" x 20\"",
       "forSale": true,
       "sold": false,
-      "price": 290,
+      "price": 320,
       "image": "pine-shadows.jpg",
       "width": 1582,
       "height": 2000
@@ -613,7 +613,7 @@
       "size": "16\" x 20\"",
       "forSale": true,
       "sold": false,
-      "price": 280,
+      "price": 310,
       "image": "library-in-blue.jpg",
       "width": 2000,
       "height": 1606
@@ -627,7 +627,7 @@
       "size": "16\" x 20\"",
       "forSale": true,
       "sold": false,
-      "price": 300,
+      "price": 330,
       "image": "interior.jpg",
       "width": 2000,
       "height": 1583
@@ -641,7 +641,7 @@
       "size": "16\" x 20\"",
       "forSale": true,
       "sold": false,
-      "price": 300,
+      "price": 330,
       "image": "the-descent.jpg",
       "width": 1601,
       "height": 2000
@@ -655,7 +655,7 @@
       "size": "16\" x 20\"",
       "forSale": true,
       "sold": false,
-      "price": 300,
+      "price": 330,
       "image": "blue-shadows.jpg",
       "width": 1598,
       "height": 2000
@@ -669,7 +669,7 @@
       "size": "16\" x 20\"",
       "forSale": true,
       "sold": false,
-      "price": 290,
+      "price": 320,
       "image": "twilight.jpg",
       "width": 2000,
       "height": 1597
@@ -683,7 +683,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 240,
+      "price": 270,
       "image": "tree-lined-street.jpg",
       "width": 2000,
       "height": 1498
@@ -697,7 +697,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 240,
+      "price": 270,
       "image": "through-the-window.jpg",
       "width": 1505,
       "height": 2000
@@ -1187,7 +1187,7 @@
       "size": "8\" x 10\"",
       "forSale": true,
       "sold": false,
-      "price": 130,
+      "price": 160,
       "image": "autumn-light.jpg",
       "width": 2000,
       "height": 1587
@@ -1201,7 +1201,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 260,
+      "price": 290,
       "image": "behind-the-trees.jpg",
       "width": 1471,
       "height": 2000
@@ -1215,7 +1215,7 @@
       "size": "12\" x 16\"",
       "forSale": true,
       "sold": false,
-      "price": 180,
+      "price": 210,
       "image": "passageway.jpg",
       "width": 1571,
       "height": 2000
@@ -1425,7 +1425,7 @@
       "size": "8\" x 10\"",
       "forSale": true,
       "sold": false,
-      "price": 130,
+      "price": 160,
       "image": "purple-grove.jpg",
       "width": 2000,
       "height": 1585

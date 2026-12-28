@@ -117,6 +117,20 @@ input[type=text], input[type=number], input[type=url], input[type=email], select
 textarea { resize: vertical; min-height: 5.5em; }
 .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0; }
 .checks label { display: flex; gap: 6px; align-items: center; }
+.shop-settings { padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.shop-settings .checks { align-items: center; }
+.shop-info { max-width: 1024px; margin: 20px auto; }
+.shop-info h2 { margin: 0 0 6px; font-weight: normal; }
+.shop-info .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.shop-info label.field { gap: 5px; font-size: 16px; }
+.shop-info textarea { min-height: 4.5em; line-height: 1.4; }
+.slot-list { display: grid; gap: 6px; margin: 6px 0; }
+.slot-row { display: grid; grid-template-columns: minmax(0, 1fr) 7rem auto; gap: 6px; }
+@media (max-width: 680px) {
+  .shop-info .fields { grid-template-columns: minmax(0, 1fr); }
+  .slot-row { grid-template-columns: 1fr 1fr; }
+  .slot-row input { grid-column: 1 / -1; }
+}
 .checks input { width: 18px; height: 18px; accent-color: var(--ink); }
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .row .spacer { flex: 1; }

@@ -65,7 +65,7 @@ function content() {
     catalog: { series: catalog.series, covers: catalog.covers, works: catalog.works },
     site: {
       homeStatement: site.homeStatement, statement: site.statement,
-      bio: site.bio, features: site.features, contact: site.contact,
+      bio: site.bio, features: site.features, contact: site.contact, shop: site.shop,
       featured: site.featured, hero: site.hero.work, journal: site.journal,
     },
   };
@@ -521,7 +521,108 @@ function chooseShopImages() {
   search.focus();
 }
 
+let shopPanel = "listings";
+const shopPanels = {
+  listings: "Listings", originals: "Originals", prints: "Prints", commissions: "Commissions",
+  shared: "Payment & shipping", terms: "Terms", labels: "Headings & buttons",
+};
+
+function shopSettings() {
+  return h("div", { class: "shop-settings" },
+    h("nav", { class: "chips shop-tools", "aria-label": "Shop settings" },
+      Object.entries(shopPanels).filter(([key]) => key === "listings" || site.shop[key]).map(([key, label]) =>
+        h("button", { class: key === shopPanel ? "primary" : "",
+          "aria-pressed": String(key === shopPanel),
+          onclick: () => { shopPanel = key; renderShop(); } }, label))),
+    h("div", { class: "checks" }, "Accepting orders for",
+      ["originals", "prints", "commissions"].map(key =>
+        check(shopPanels[key], site.shop[key].enabled, enabled => {
+          site.shop[key].enabled = enabled;
+          touched();
+          if (shopPanel === "listings") renderShop();
+        }))),
+    h("p", { class: "sort-tip" }, "Uncheck a section and save to show only its paused message. Your listings and text will be kept."));
+}
+
+function slotEditor(section, availability) {
+  const list = h("div", { class: "slot-list" });
+  const slots = section.Slots.split("\n").filter(Boolean);
+  function update() {
+    section.Slots = slots.join("\n");
+    const count = slots.filter(line => /:\s*open$/i.test(line)).length;
+    // Keep custom availability messages intact.
+    section.Availability = section.Availability.replace(/^\d+ slots? open\b/i,
+      count + (count === 1 ? " slot open" : " slots open"));
+    availability.value = section.Availability;
+    touched();
+  }
+  function draw() {
+    list.replaceChildren(...slots.map((line, index) => {
+      const name = h("input", { type: "text", value: line, "aria-label": "Slot " + (index + 1),
+        oninput: () => { slots[index] = name.value; update(); sync(); } });
+      const state = h("select", { "aria-label": "Status for slot " + (index + 1), onchange: () => {
+        const label = name.value.replace(/:\s*(open|taken)$/i, "").trim() || "Slot " + (index + 1);
+        slots[index] = name.value = label + ": " + state.value;
+        update();
+      } }, h("option", {}, "Open"), h("option", {}, "Taken"),
+        h("option", { disabled: true }, "Custom"));
+      function sync() {
+        state.value = /:\s*open$/i.test(name.value) ? "Open" : /:\s*taken$/i.test(name.value) ? "Taken" : "Custom";
+      }
+      sync();
+      return h("div", { class: "slot-row" }, name, state,
+        h("button", { onclick: () => { slots.splice(index, 1); update(); draw(); } }, "Remove"));
+    }));
+  }
+  draw();
+  return h("div", { class: "wide" }, "Commission slots", list,
+    h("button", { onclick: () => {
+      let n = 1;
+      while (slots.some(line => line.startsWith("Slot " + n + ":"))) n++;
+      slots.push("Slot " + n + ": Open");
+      update();
+      draw();
+    } }, "+ Add slot"));
+}
+
+function shopInfo(key) {
+  const section = site.shop[key];
+  const hints = {
+    originals: "Edit individual prices, sizes and sold status under Listings.",
+    prints: "Enter one size and price per line. Clear the deal to hide it. Individual artwork prices are under Listings.",
+    commissions: "Change each slot to Open or Taken. A message starting with “2 slots open” updates its count automatically.",
+    shared: "Payment and delivery information appears in all three sections. Enter one item per line.",
+    terms: "Edit the policies here. Change their titles under Headings & buttons.",
+    labels: "These labels appear on the website. Changing a tab name keeps its existing link.",
+  };
+  const names = {
+    "How to buy an original": "Instructions", "How to order prints": "Instructions",
+    "How to commission a painting": "Instructions", Timing: "Before I Begin",
+    Subjects: "What I Paint", Discount: "Deal (bold)", Prices: "Pricing",
+  };
+  const inputs = {};
+  for (const [name, value] of Object.entries(section)) {
+    if (name === "enabled" || name === "Slots") continue;
+    inputs[name] = key === "labels" ? textInput(section, name, { maxLength: 160 }) :
+      h("textarea", { value, maxLength: 3000, rows: Math.min(12, Math.max(3,
+        value.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 54)), 0))),
+        oninput: event => { section[name] = event.target.value; touched(); } });
+  }
+  const fields = Object.keys(inputs).sort((a,b) => {
+    const rank = name => names[name] === "Instructions" ? -1 : name === "Paused message" ? 1 : 0;
+    return rank(a) - rank(b);
+  }).map(name => field(key === "labels" ? name : names[name] || name, inputs[name],
+    name === "Subjects" || names[name] === "Instructions"));
+  if (key === "commissions") fields.splice(2, 0, slotEditor(section, inputs.Availability));
+  return h("section", { class: "shop-info" }, h("h2", {}, shopPanels[key]),
+    h("p", { class: "sort-tip" }, hints[key]), h("div", { class: "fields" }, fields));
+}
+
 function renderShop() {
+  if (site.shop && shopPanel !== "listings" && site.shop[shopPanel]) {
+    view.replaceChildren(shopSettings(), shopInfo(shopPanel));
+    return;
+  }
   const items = catalog.works.filter(w => w.forSale && catalog.series.includes(w.series));
   const shown = items.filter(w => shopFilter === "all" || !!w.isPrint === (shopFilter === "prints"));
   const filter = (label, key) => h("button", {
@@ -530,13 +631,15 @@ function renderShop() {
     onclick: () => { shopFilter = key; renderShop(); },
   }, label);
   view.replaceChildren(
+    site.shop ? shopSettings() : "",
     h("div", { class: "chips shop-tools" },
       filter("All", "all"), filter("Originals", "originals"), filter("Prints", "prints"),
       h("span", { class: "spacer" }),
       h("button", { class: "primary", onclick: chooseShopImages }, "Choose from gallery")),
-    h("p", { class: "sort-tip" }, "Choose one or more gallery paintings, then save to publish. Removing a listing keeps the painting in your gallery."),
+    h("p", { class: "sort-tip" }, "Click a painting to edit its price, size, title or sold status. Removing a listing keeps the painting in your gallery."),
     shown.length ? h("div", { class: "grid" }, shown.map(work => {
-      const status = work.sold ? "Sold" : "Available";
+      const paused = site.shop?.[work.isPrint ? "prints" : "originals"]?.enabled === false;
+      const status = work.sold ? "Sold" : paused ? "Paused" : "Available";
       return h("button", { class: "card", onclick: () => editWork(work, true) },
         h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy" }),
         h("span", { class: "name" }, work.title),

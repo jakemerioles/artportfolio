@@ -52,6 +52,65 @@
       "url": "https://shhsaccolade.com/13550/feature/impressive-strokes-campus-painter-signs-off-with-an-easel-and-paintbrush-in-hand/"
     }
   ],
+  "shop": {
+    "labels": {
+      "Shop": "Shop",
+      "Originals": "Originals",
+      "Prints": "Prints",
+      "Commissions": "Commissions",
+      "Terms": "Terms",
+      "Instructions": "Instructions",
+      "Pricing": "Pricing",
+      "Availability": "Availability",
+      "Before I Begin": "Before I Begin",
+      "What I Paint": "What I Paint",
+      "Payment Methods": "Payment Methods",
+      "Shipping": "Shipping",
+      "Shipping Cost": "Shipping Cost:",
+      "Returns": "Returns",
+      "Copyright": "Copyright",
+      "Damage": "Damage",
+      "Sold": "Sold",
+      "Original inquiry button": "Inquire about this painting",
+      "Print inquiry button": "Inquire about this print",
+      "No originals": "No originals are available right now."
+    },
+    "originals": {
+      "enabled": true,
+      "Paused message": "Originals are temporarily unavailable.",
+      "How to buy an original": "To check if a painting is available, send me a message using one of the following methods:\n\na) Instagram: @jake.merioles,\nb) Phone: (562) 201-7035, OR\nc) Email: select an image and then press “Inquire about this painting.” You will then be directed to send me an email of your request.\n\nOnce I reply to your message confirming the painting’s availability AND receive your payment, I’ll hand you the painting (or ship it if you’re not local)!"
+    },
+    "prints": {
+      "enabled": true,
+      "Paused message": "I’m taking a break from print orders.",
+      "Prices": "8\" x 10\": $25\n11\" x 14\": $40",
+      "Discount": "Deal: purchase 2 of the same size, and get $5 off your total purchase!",
+      "Paper": "All prints are made on professional E-Surface photo paper, which has a slight texture and a finish between matte and glossy.",
+      "How to order prints": "To purchase prints, send me a message using one of the following methods:\n\na) Instagram: @jake.merioles,\nb) Phone: (562) 201-7035, OR\nc) Email: art@jakemerioles.com\n\nPlease specify which print(s) you would like (using a screenshot or the painting’s title), sizes, and quantities. Once I reply to your message confirming your order AND receive your payment, I’ll hand you the prints (or ship them if you’re not local)!"
+    },
+    "commissions": {
+      "enabled": true,
+      "Paused message": "I’m not accepting new commissions right now.",
+      "Availability": "2 slots open, first come, first served!",
+      "Slots": "Slot 1: Taken\nSlot 2: Open\nSlot 3: Open",
+      "Prices": "8” x 10” ($230-$260)\n12” x 16” ($290-$310)\n16” x 20” ($350-$370)",
+      "Materials and pricing": "Prices range depending on the complexity of the request",
+      "Subjects": "Landscapes (specialty)\n• Nature\n• Buildings\nObjects\nAnimal portraits\n\nI won’t paint:\nHuman portraits and figures (eventually though!)",
+      "How to commission a painting": "To commission me, please message me through Instagram (@jakemerioles), text (562) 201-7035, or email (art@jakemerioles.com). Let me know what you’d like painted (see details below). Once I confirm the price and have received at least 50% of the payment, I’ll get started on the painting! The rest of the payment shall be paid once I am ready to send the painting.",
+      "Timing": "• Please provide clear reference images and any specific requests before I begin painting. Major changes requested after I start the painting may result in additional charges.\n• Provide me with at least a month to paint it and an additional two weeks if shipping is needed!\n• Paintings are made on canvas panel.\n• For digital work (logos, t-shirt designs, etc.), please DM me!"
+    },
+    "shared": {
+      "Payment": "1. Venmo: @jakemerioles\n2. Zelle: (562) 201-7035\n3. Cash",
+      "Shipping": "• Shipping will take 7-14 business days.\n• Tracking information will be provided once your order has shipped.",
+      "Original and commission shipping": "$30 (8” x 10”)\n$50 (12” x 16”, 16” x 20”)",
+      "Print shipping": "$15"
+    },
+    "terms": {
+      "Returns": "All sales are final and non-refundable.",
+      "Copyright": "Purchasing an original, print, or commissioned painting does not transfer copyright or reproduction rights. I retain the right to photograph, reproduce, and display my artwork unless otherwise agreed upon in writing.",
+      "Damage": "If your artwork arrives damaged, please contact me within 48 hours of delivery with photographs of the artwork and packaging."
+    }
+  },
   "contact": {
     "email": "art@jakemerioles.com",
     "phone": "(562) 201-7035",

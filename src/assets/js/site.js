@@ -122,7 +122,7 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
     $(".lb-price", dialog).textContent = inShop ? w.price : "";
     inquire.hidden = !available;
     if (available) {
-      inquire.textContent = w.isPrint ? "Inquire about this print" : "Inquire about this painting";
+      inquire.textContent = w.isPrint ? inquire.dataset.print : inquire.dataset.original;
       inquire.href = `contact.html?work=${encodeURIComponent(id)}`;
     } else {
       inquire.removeAttribute("href");
@@ -168,7 +168,7 @@ if (form) {
   const asked = new URLSearchParams(location.search).get("work");
   if (asked && dataEl) {
     const w = JSON.parse(dataEl.textContent)[asked];
-    if (w) {
+    if (w?.forSale && !w.sold) {
       subject.value = w.title ? `Inquiry: ${w.title}` : `Artwork inquiry · ${w.series}`;
       const artwork = w.title ? `“${w.title}”` : (w.isPrint ? "this print" : "this painting");
       const details = w.meta ? ` (${w.meta})` : "";

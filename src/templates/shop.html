@@ -1,17 +1,27 @@
 <header class="page-head">
-  <h1>Shop</h1>
+  <h1>{{shop_label}}</h1>
   <nav class="tabs" aria-label="Shop categories">
-    <a href="#originals" data-series="originals">Originals</a>
-    <a href="#prints" data-series="prints">Prints</a>
+    <a href="#originals" data-series="originals">{{originals_label}}</a>
+    <a href="#prints" data-series="prints">{{prints_label}}</a>
+    <a href="#commissions" data-series="commissions">{{commissions_label}}</a>
+    <a href="#terms" data-series="terms">{{terms_label}}</a>
   </nav>
 </header>
 <div class="series-wrap">
   <section class="series" id="originals">
-    <h2 class="series-heading">Originals</h2>
+    <h2 class="series-heading">{{originals_label}}</h2>
     {{originals}}
   </section>
   <section class="series" id="prints">
-    <h2 class="series-heading">Prints</h2>
+    <h2 class="series-heading">{{prints_label}}</h2>
     {{prints}}
+  </section>
+  <section class="series" id="commissions">
+    <h2 class="series-heading">{{commissions_label}}</h2>
+    {{commissions}}
+  </section>
+  <section class="series" id="terms">
+    <h2 class="series-heading">{{terms_label}}</h2>
+    {{terms}}
   </section>
 </div>

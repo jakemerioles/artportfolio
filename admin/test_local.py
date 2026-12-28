@@ -84,6 +84,39 @@ class PublishTest(unittest.TestCase):
         with self.assertRaisesRegex(server.Invalid, "work series"):
             self.publish()
 
+    def test_shop_settings(self):
+        import runpy
+        build = runpy.run_path(str(Path(__file__).resolve().parents[1] / "build.py"))
+        shop = self.payload["site"]["shop"]
+        original = self.payload["catalog"]["works"][0]
+        original.update(forSale=True, isPrint=False, sold=False)
+        for key in ("originals", "prints", "commissions"):
+            shop[key]["enabled"] = False
+        shop["terms"]["Returns"] = "Updated <terms>"
+        shop["labels"]["Returns"] = "Exchanges & returns"
+        shop["labels"]["Prints"] = "Art prints"
+        shop["prints"]["Discount"] = ""
+        shop["commissions"]["Slots"] = "Slot 1: Open"
+        self.assertFalse(self.publish()["pending"])
+        state = self.ws.state()
+        self.assertEqual(shop, state["site"]["shop"])
+        build["site"].update(state["site"])
+        build["works"][:] = state["catalog"]["works"]
+        pages = build["page_shop"]()
+        self.assertIn("Updated &lt;terms&gt;", pages["terms"])
+        self.assertIn("Exchanges &amp; returns", pages["terms"])
+        self.assertEqual(pages["prints_label"], "Art prints")
+        for key in ("originals", "prints", "commissions"):
+            self.assertIn(shop[key]["Paused message"], pages[key])
+            self.assertNotIn("data-work=", pages[key])
+            self.assertNotIn("mailto:", pages[key])
+        build["site"]["shop"]["originals"]["enabled"] = True
+        build["site"]["shop"]["prints"]["enabled"] = True
+        build["site"]["shop"]["commissions"]["enabled"] = True
+        self.assertNotIn("<strong>", build["page_shop"]()["prints"])
+        self.assertEqual(build["page_shop"]()["commissions"].count('class="slot-open"'), 1)
+        self.assertIn('data-work="' + original["id"] + '"', build["page_shop"]()["originals"])
+
     def test_batch_sale_preserves_gallery_and_covers(self):
         import runpy
         build = runpy.run_path(str(Path(__file__).resolve().parents[1] / "build.py"))
