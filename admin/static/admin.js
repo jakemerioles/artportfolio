@@ -203,47 +203,48 @@ async function workImage(file, name) {
   return { image: name, width: large.width, height: large.height };
 }
 
-async function addWorks(list) {
-  const added = [];
-  const series = seriesFilter || catalog.series[0];
+async function addImages(list, prepare, insert) {
+  const added = [], failed = [];
   for (const file of list) {
     if (!file.type.startsWith("image/")) continue;
     try {
-      const base = slug(file.name);
-      const id = unique(base, new Set(catalog.works.map(w => w.id)));
-      const picture = await workImage(file, `${id}-${Date.now().toString(36)}.jpg`);
-      const like = catalog.works.find(w => w.series === series);
-      const work = {
-        id, title: "", series, year: new Date().getFullYear(),
-        medium: like?.medium || "", size: "", forSale: false, sold: false, price: null, ...picture,
-      };
-      catalog.works.unshift(work);
-      added.push(work);
+      const item = await prepare(file);
+      insert(item);
+      added.push(item);
     } catch {
-      say(`Couldn't read ${file.name}`, true);
+      failed.push(file.name);
     }
   }
   if (added.length) touched();
+  if (failed.length) say("Couldn’t read " + failed.join(", "), true);
   render();
-  if (added.length === 1) editWork(added[0]);
+  return added;
 }
 
-async function addJournal(list) {
-  let any = false;
-  for (const file of list) {
-    if (!file.type.startsWith("image/")) continue;
-    try {
-      const picture = await shrink(file, 1300, 0.86);
-      const name = unique(slug(file.name), new Set(site.journal.map((j) => j.image.replace(".jpg", "")))) + ".jpg";
-      await stage(JOURNAL + name, picture.blob);
-      site.journal.unshift({ image: name, caption: "", width: picture.width, height: picture.height });
-      any = true;
-    } catch {
-      say(`Couldn't read ${file.name}`, true);
-    }
-  }
-  if (any) touched();
-  render();
+async function addWorks(list) {
+  const series = seriesFilter || catalog.series[0];
+  const medium = catalog.works.find(w => w.series === series)?.medium || "";
+  const ids = new Set(catalog.works.map(w => w.id));
+  const added = await addImages(list, async file => {
+    const id = unique(slug(file.name), ids);
+    ids.add(id);
+    const picture = await workImage(file, `${id}-${Date.now().toString(36)}.jpg`);
+    return { id, title: "", series, year: new Date().getFullYear(), medium,
+      size: "", forSale: false, sold: false, price: null, ...picture };
+  }, work => catalog.works.unshift(work));
+  if (added.length === 1 && tab === "works") editWork(added[0]);
+}
+
+function addJournal(list) {
+  const names = new Set(site.journal.map(j => j.image.replace(".jpg", "")));
+  return addImages(list, async file => {
+    const { blob, width, height } = await shrink(file, 1300, 0.86);
+    const name = unique(slug(file.name), names);
+    names.add(name);
+    const image = name + ".jpg";
+    await stage(JOURNAL + image, blob);
+    return { image, caption: "", width, height };
+  }, item => site.journal.unshift(item));
 }
 
 function pick(target, multiple) {
@@ -277,12 +278,21 @@ addEventListener("drop", (event) => {
 
 /* ---------- form pieces ---------- */
 
+function filters(options, current, select) {
+  return options.map(([key, label]) => h("button", {
+    class: key === current ? "is-active" : "",
+    "aria-pressed": String(key === current),
+    onclick: () => select(key),
+  }, label));
+}
+
 function field(label, input, wide) {
   return h("label", { class: "field" + (wide ? " wide" : "") }, label, input);
 }
 function textInput(object, key, props = {}) {
-  return h("input", {
-    type: "text", value: object[key] ?? "", ...props,
+  const multiline = props.rows != null;
+  return h(multiline ? "textarea" : "input", {
+    type: multiline ? null : "text", value: object[key] ?? "", ...props,
     oninput: (event) => { object[key] = event.target.value; touched(); },
   });
 }
@@ -306,11 +316,11 @@ editor.addEventListener("click", (event) => { if (event.target === editor) edito
 
 /* ---------- works ---------- */
 
-function marks(work) {
+function marks(work, firstInSeries) {
   const bits = [];
   const cover = catalog.covers[work.series];
   if (cover === work.id) bits.push("Cover");
-  else if (!cover && catalog.works.find(w => w.series === work.series) === work) bits.push("Auto cover");
+  else if (!cover && firstInSeries) bits.push("Auto cover");
   if (site.hero.work === work.id) bits.push("Splash");
   if (site.featured.includes(work.id)) bits.push("Featured");
   if (work.sold) bits.push("Sold");
@@ -397,7 +407,7 @@ function renderWorks() {
     clear.hidden = !first;
     hint.textContent = first
       ? selected.size + " selected in " + first.series + ". Drag a selected painting to the insertion line."
-      : "Check paintings in one series to move them together. On touch screens, drag the grip.";
+      : "Select paintings to move them together. On touch screens, drag the grip.";
     for (const [work, box] of boxes) {
       box.checked = selected.has(work);
       box.disabled = !!first && work.series !== first.series;
@@ -416,7 +426,10 @@ function renderWorks() {
     }
     syncSelection();
   }
+  const seen = new Set();
   function workCard(work, index) {
+    const firstInSeries = !seen.has(work.series);
+    seen.add(work.series);
     const label = work.title || work.series + " painting " + (index + 1);
     const box = h("input", { type: "checkbox", "aria-label": "Select " + label,
       onclick: e => toggle(work, e.shiftKey) });
@@ -431,17 +444,14 @@ function renderWorks() {
         h("span", { class: "grip", "aria-hidden": "true" }, "⠿"),
         h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy", ondragstart: e => e.preventDefault() }),
         h("span", { class: "name" }, work.title),
-        h("span", { class: "marks" }, marks(work))));
+        h("span", { class: "marks" }, marks(work, firstInSeries))));
   }
-  const chip = (label, value) => h("button", {
-    class: seriesFilter === value ? "is-active" : "", onclick: () => { seriesFilter = value; render(); },
-  }, label);
+  const series = [["", "All"], ...catalog.series.map(name => [name, name])];
   const empty = seriesFilter && !shown.length;
   view.replaceChildren(
     h("div", { class: "chips" },
-      chip("All", ""),
-      catalog.series.map((name) => chip(name, name)),
-      h("button", { "aria-label": "Add series", onclick: addSeries }, "+"),
+      filters(series, seriesFilter, value => { seriesFilter = value; renderWorks(); }),
+      h("button", { onclick: addSeries }, "+ Add series"),
       empty && catalog.series.length > 1 && h("button", { class: "danger", onclick: removeSeries }, "Remove series"),
     ),
     h("div", { class: "sort-tip row" }, hint, clear),
@@ -528,20 +538,21 @@ const shopPanels = {
 };
 
 function shopSettings() {
+  const menu = h("select", { onchange: () => {
+    shopPanel = menu.value;
+    renderShop();
+  } }, Object.entries(shopPanels)
+    .filter(([key]) => key === "listings" || site.shop[key])
+    .map(([key, label]) => h("option", { value: key, selected: key === shopPanel }, label)));
   return h("div", { class: "shop-settings" },
-    h("nav", { class: "chips shop-tools", "aria-label": "Shop settings" },
-      Object.entries(shopPanels).filter(([key]) => key === "listings" || site.shop[key]).map(([key, label]) =>
-        h("button", { class: key === shopPanel ? "primary" : "",
-          "aria-pressed": String(key === shopPanel),
-          onclick: () => { shopPanel = key; renderShop(); } }, label))),
-    h("div", { class: "checks" }, "Accepting orders for",
+    h("label", {}, "Edit shop", menu),
+    h("div", { class: "checks" }, "Accepting orders",
       ["originals", "prints", "commissions"].map(key =>
         check(shopPanels[key], site.shop[key].enabled, enabled => {
           site.shop[key].enabled = enabled;
           touched();
           if (shopPanel === "listings") renderShop();
-        }))),
-    h("p", { class: "sort-tip" }, "Uncheck a section and save to show only its paused message. Your listings and text will be kept."));
+        }))));
 }
 
 function slotEditor(section, availability) {
@@ -600,20 +611,23 @@ function shopInfo(key) {
     "How to commission a painting": "Instructions", Timing: "Before I Begin",
     Subjects: "What I Paint", Discount: "Deal (bold)", Prices: "Pricing",
   };
-  const inputs = {};
+  const fields = [];
   for (const [name, value] of Object.entries(section)) {
-    if (name === "enabled" || name === "Slots") continue;
-    inputs[name] = key === "labels" ? textInput(section, name, { maxLength: 160 }) :
-      h("textarea", { value, maxLength: 3000, rows: Math.min(12, Math.max(3,
-        value.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 54)), 0))),
-        oninput: event => { section[name] = event.target.value; touched(); } });
+    if (name === "enabled" || name === "Slots" || name === "Paused message") continue;
+    if (key === "labels") {
+      fields.push(field(name, textInput(section, name, { maxLength: 160 })));
+      continue;
+    }
+    const label = names[name] || name;
+    const lines = value.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 54)), 0);
+    const input = textInput(section, name, { maxLength: 3000, rows: Math.min(12, Math.max(3, lines)) });
+    if (label === "Instructions") fields.unshift(field(label, input, true));
+    else fields.push(field(label, input, name === "Subjects"));
+    if (name === "Availability") fields.push(slotEditor(section, input));
   }
-  const fields = Object.keys(inputs).sort((a,b) => {
-    const rank = name => names[name] === "Instructions" ? -1 : name === "Paused message" ? 1 : 0;
-    return rank(a) - rank(b);
-  }).map(name => field(key === "labels" ? name : names[name] || name, inputs[name],
-    name === "Subjects" || names[name] === "Instructions"));
-  if (key === "commissions") fields.splice(2, 0, slotEditor(section, inputs.Availability));
+  if ("Paused message" in section) {
+    fields.push(field("Paused message", textInput(section, "Paused message", { rows: 3, maxLength: 3000 }), true));
+  }
   return h("section", { class: "shop-info" }, h("h2", {}, shopPanels[key]),
     h("p", { class: "sort-tip" }, hints[key]), h("div", { class: "fields" }, fields));
 }
@@ -625,18 +639,13 @@ function renderShop() {
   }
   const items = catalog.works.filter(w => w.forSale && catalog.series.includes(w.series));
   const shown = items.filter(w => shopFilter === "all" || !!w.isPrint === (shopFilter === "prints"));
-  const filter = (label, key) => h("button", {
-    class: shopFilter === key ? "is-active" : "",
-    "aria-pressed": String(shopFilter === key),
-    onclick: () => { shopFilter = key; renderShop(); },
-  }, label);
+  const types = [["all", "All"], ["originals", "Originals"], ["prints", "Prints"]];
   view.replaceChildren(
     site.shop ? shopSettings() : "",
     h("div", { class: "chips shop-tools" },
-      filter("All", "all"), filter("Originals", "originals"), filter("Prints", "prints"),
+      filters(types, shopFilter, key => { shopFilter = key; renderShop(); }),
       h("span", { class: "spacer" }),
       h("button", { class: "primary", onclick: chooseShopImages }, "Choose from gallery")),
-    h("p", { class: "sort-tip" }, "Click a painting to edit its price, size, title or sold status. Removing a listing keeps the painting in your gallery."),
     shown.length ? h("div", { class: "grid" }, shown.map(work => {
       const paused = site.shop?.[work.isPrint ? "prints" : "originals"]?.enabled === false;
       const status = work.sold ? "Sold" : paused ? "Paused" : "Available";
@@ -645,8 +654,7 @@ function renderShop() {
         h("span", { class: "name" }, work.title),
         h("span", { class: "marks" }, work.isPrint ? "Print" : "Original", " · ", status),
         h("span", { class: "listing-price" }, work.price ? "$" + work.price.toLocaleString("en-US") : "No price set"));
-    })) : h("button", { class: "shop-empty", onclick: chooseShopImages },
-      "+ Select paintings from the gallery"),
+    })) : h("p", { class: "empty" }, "No listings here yet. Choose paintings from the gallery."),
   );
 }
 
@@ -778,10 +786,9 @@ function editWork(work, shop = false) {
 function renderPhotodump() {
   view.replaceChildren(h("div", { class: "grid" },
     h("button", { class: "card add", "aria-label": "Add photos", onclick: () => pick(addJournal, true) }, "+"),
-    site.journal.map((item) => h("button", { class: "card", onclick: () => editPhoto(item) },
+    site.journal.map((item, i) => h("button", { class: "card", "aria-label": item.caption || "Photo " + (i + 1), onclick: () => editPhoto(item) },
       h("img", { src: src(JOURNAL + item.image), alt: "", loading: "lazy" }),
-      h("span", { class: "name" }, item.caption || "\u00a0"),
-      h("span", { class: "marks" }),
+      h("span", { class: "name" }, item.caption),
     )),
   ));
 }
@@ -806,17 +813,13 @@ function editPhoto(item) {
 
 /* ---------- site text ---------- */
 
+let sitePanel = "home";
+
 function renderSite() {
+  const sections = [["home", "Homepage"], ["about", "About"], ["features", "Features"], ["contact", "Contact"]];
+  const nav = h("nav", { class: "chips", "aria-label": "Site content" },
+    filters(sections, sitePanel, key => { sitePanel = key; renderSite(); }));
   const c = site.contact;
-  const statement = (label, key, rows) => [
-    h("h2", {}, h("label", { htmlFor: key }, label)),
-    h("textarea", { id: key, rows, maxLength: 3000, value: site[key],
-      oninput: e => { site[key] = e.target.value; touched(); } }),
-  ];
-  const bio = h("textarea", {
-    rows: 8, value: site.bio.join("\n\n"),
-    oninput: (e) => { site.bio = e.target.value.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean); touched(); },
-  });
   const feature = (f) => h("div", { class: "feature" },
     textInput(f, "title", { placeholder: "Title", "aria-label": "Title" }),
     textInput(f, "where", { placeholder: "Where", "aria-label": "Where" }),
@@ -828,19 +831,25 @@ function renderSite() {
     } }, "×"),
     textInput(f, "url", { class: "url", type: "url", placeholder: "Link", "aria-label": "Link" }),
   );
-  view.replaceChildren(h("div", { class: "form" },
-    statement("Homepage statement", "homeStatement", 4),
-    statement("About statement", "statement", 8),
-    h("h2", {}, "Bio"), bio,
-    h("h2", {}, "Features"),
-    site.features.map(feature),
-    h("div", {}, h("button", { "aria-label": "Add feature", onclick: () => {
-      site.features.push({ title: "", where: "", year: "", url: "" });
-      touched();
-      render();
-    } }, "+")),
-    h("h2", {}, "Contact"),
-    h("div", { class: "fields" },
+  const panels = {
+    home: () => field("Homepage statement", textInput(site, "homeStatement", { rows: 5, maxLength: 3000 })),
+    about: () => [
+      field("About statement", textInput(site, "statement", { rows: 9, maxLength: 3000 })),
+      field("Greeting and bio", h("textarea", {
+        rows: 4, value: site.bio.join("\n\n"),
+        oninput: e => {
+          site.bio = e.target.value.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+          touched();
+        },
+      })),
+    ],
+    features: () => [...site.features.map(feature),
+      h("div", {}, h("button", { onclick: () => {
+        site.features.push({ title: "", where: "", year: "", url: "" });
+        touched();
+        renderSite();
+      } }, "+ Add feature"))],
+    contact: () => h("div", { class: "fields" },
       field("Email", textInput(c, "email", { type: "email" })),
       field("Phone", textInput(c, "phone")),
       field("Instagram", textInput(c.instagram, "handle")),
@@ -848,7 +857,8 @@ function renderSite() {
       field("LinkedIn", textInput(c.linkedin, "label")),
       field("LinkedIn link", textInput(c.linkedin, "url", { type: "url" })),
     ),
-  ));
+  };
+  view.replaceChildren(h("div", { class: "form" }, nav, panels[sitePanel]()));
 }
 
 /* ---------- visitors ---------- */
@@ -899,15 +909,15 @@ async function renderVisitors() {
   try {
     data = await api(`/api/visitors?days=${range}&tz=${-new Date().getTimezoneOffset()}`);
   } catch (error) {
-    return view.replaceChildren(h("p", { class: "empty" }, error.message));
+    if (tab === "visitors") view.replaceChildren(h("p", { class: "empty" }, error.message));
+    return;
   }
   if (tab !== "visitors") return;
   const when = (seconds) => new Date(seconds * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
   view.replaceChildren(...[
-    h("div", { class: "chips" }, [7, 30, 90].map((n) => h("button", {
-      class: range === n ? "is-active" : "", onclick: () => { range = n; renderVisitors(); },
-    }, `${n} days`))),
+    h("div", { class: "chips" }, filters([7, 30, 90].map(n => [n, n + " days"]), range,
+      n => { range = n; renderVisitors(); })),
     h("div", { class: "tiles" },
       h("div", { class: "tile" }, h("div", { class: "n" }, data.people.toLocaleString()), h("div", { class: "l" }, "Visitors")),
       h("div", { class: "tile" }, h("div", { class: "n" }, data.views.toLocaleString()), h("div", { class: "l" }, "Views")),
@@ -929,20 +939,20 @@ async function renderVisitors() {
 
 /* ---------- shell ---------- */
 
+const views = {
+  works: renderWorks, shop: renderShop, photodump: renderPhotodump,
+  site: renderSite, visitors: renderVisitors,
+};
+
 function render() {
-  if (!S) return;
-  if (tab === "works") renderWorks();
-  if (tab === "shop") renderShop();
-  if (tab === "photodump") renderPhotodump();
-  if (tab === "site") renderSite();
-  if (tab === "visitors") renderVisitors();
+  if (S) views[tab]();
 }
 
 $("#tabs").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-tab]");
   if (!button) return;
   tab = button.dataset.tab;
-  for (const b of $("#tabs").children) b.classList.toggle("is-active", b === button);
+  for (const b of $("#tabs").children) b.setAttribute("aria-pressed", String(b === button));
   render();
 });
 saveBtn.addEventListener("click", save);

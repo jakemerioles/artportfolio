@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Dashboard</title>
+<title>Gallery admin</title>
 <link rel="stylesheet" href="/static/admin.css">
 </head>
 <body>
 <header class="bar">
-  <nav class="tabs" id="tabs">
-    <button data-tab="works" class="is-active">Works</button>
-    <button data-tab="shop">Shop</button>
-    <button data-tab="photodump">Photodump</button>
-    <button data-tab="site">Site</button>
-    <button data-tab="visitors">Visitors</button>
+  <nav class="tabs" id="tabs" aria-label="Dashboard">
+    <button data-tab="works" aria-pressed="true">Works</button>
+    <button data-tab="shop" aria-pressed="false">Shop</button>
+    <button data-tab="photodump" aria-pressed="false">Photo Dump</button>
+    <button data-tab="site" aria-pressed="false">Site</button>
+    <button data-tab="visitors" aria-pressed="false">Visitors</button>
   </nav>
   <div class="actions">
     <span class="status" id="status" role="status"></span>
