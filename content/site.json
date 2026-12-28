@@ -77,12 +77,12 @@
     },
     "originals": {
       "enabled": true,
-      "Paused message": "Originals are temporarily unavailable.",
+      "Paused message": "Originals are unavailable at the moment. Feel free to contact me to check when I'm selling again!",
       "How to buy an original": "To check if a painting is available, send me a message using one of the following methods:\n\na) Instagram: @jake.merioles,\nb) Phone: (562) 201-7035, OR\nc) Email: select an image and then press “Inquire about this painting.” You will then be directed to send me an email of your request.\n\nOnce I reply to your message confirming the painting’s availability AND receive your payment, I’ll hand you the painting (or ship it if you’re not local)!"
     },
     "prints": {
       "enabled": true,
-      "Paused message": "I’m taking a break from print orders.",
+      "Paused message": "Prints are unavailable at the moment. Feel free to contact me to check when I'm selling again!",
       "Prices": "8\" x 10\": $25\n11\" x 14\": $40",
       "Discount": "Deal: purchase 2 of the same size, and get $5 off your total purchase!",
       "Paper": "All prints are made on professional E-Surface photo paper, which has a slight texture and a finish between matte and glossy.",
@@ -90,7 +90,7 @@
     },
     "commissions": {
       "enabled": true,
-      "Paused message": "I’m not accepting new commissions right now.",
+      "Paused message": "Commissions are unavailable at the moment. Feel free to contact me to check when I'm selling again!",
       "Availability": "2 slots open, first come, first served!",
       "Slots": "Slot 1: Taken\nSlot 2: Open\nSlot 3: Open",
       "Prices": "8” x 10” ($230-$260)\n12” x 16” ($290-$310)\n16” x 20” ($350-$370)",
