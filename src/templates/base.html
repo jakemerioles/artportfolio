@@ -9,6 +9,7 @@
 <meta property="og:description" content="{{description}}">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
 </head>
 <body class="{{body_class}}">
 <a class="skip" href="#main">Skip to content</a>
@@ -43,7 +44,7 @@
   <button class="lb-close" type="button" aria-label="Close">Close</button>
   <button class="lb-prev" type="button" aria-label="Previous painting">←</button>
   <button class="lb-next" type="button" aria-label="Next painting">→</button>
-  <figure class="lb-figure">
+  <figure class="lb-figure" tabindex="-1">
     <div class="lb-image"><img alt=""></div>
     <figcaption class="lb-info">
       <h2 class="lb-title"></h2>
@@ -55,7 +56,7 @@
   </figure>
 </dialog>
 
-<script type="application/json" id="works-data">{{works_json}}</script>
-<script src="assets/js/site.js" defer></script>
+{{works_json}}
+<script type="application/json" id="page-images">{{page_images}}</script>
 </body>
 </html>

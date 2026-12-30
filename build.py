@@ -88,7 +88,7 @@ def tile(w, shop, wide, narrow):
     caption = f'<span class="cap">{"".join(lines)}</span>' if lines else ""
     photo = (
         f'<img src="assets/img/works/{small}" width="{w["width"]}" height="{w["height"]}" '
-        f'loading="lazy" alt="{e(alt)}">'
+        f'loading="lazy" decoding="async" alt="{e(alt)}">'
     )
     if shop and (w.get("sold") or (not w.get("isPrint") and price(w))):
         label = "sold-label" if w.get("sold") else "original-price"
@@ -322,8 +322,8 @@ def page_artist():
 def page_photodump():
     items = "".join(
         f'<figure class="dump"><img src="assets/img/journal/{j["image"]}" width="{j["width"]}" height="{j["height"]}" '
-        f'loading="lazy" alt="{e(j["caption"])}"></figure>'
-        for j in site["journal"]
+        f'loading="{"eager" if i < 2 else "lazy"}" decoding="async" alt="{e(j["caption"])}"></figure>'
+        for i, j in enumerate(site["journal"])
     )
     return dict(items=items)
 
@@ -363,6 +363,54 @@ def render_pages(preview=False):
             work["sold"] = False
 
 
+def inline_json(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def listed(w):
+    section = "prints" if w.get("isPrint") else "originals"
+    return w["forSale"] and site["shop"][section]["enabled"]
+
+
+def page_work_data(filename, gallery):
+    """Only ship fields used by this page's viewer or inquiry form."""
+    if filename not in ("gallery.html", "shop.html", "contact.html"):
+        return ""
+    data = {}
+    for w in gallery:
+        if filename != "gallery.html" and not listed(w):
+            continue
+        item = {k: w[k] for k in ("title", "series", "image")}
+        if filename != "contact.html":
+            item.update(width=w["width"], height=w["height"], details=viewer_details(w))
+        if filename != "gallery.html":
+            item.update(forSale=True, sold=w["sold"], isPrint=w.get("isPrint", False))
+            if filename == "shop.html":
+                item["price"] = price(w)
+            else:
+                item["meta"] = meta_line(w)
+        data[w["id"]] = item
+    return f'<script type="application/json" id="works-data">{inline_json(data)}</script>'
+
+
+def page_images(gallery):
+    """Small image hints for links, without fetching pages or recording visits."""
+    def row(group, count):
+        return ["works/" + w["image"].replace(".jpg", "-sm.jpg") for w in group[:count]]
+
+    hints = {
+        "index.html": ["works/" + site["hero"]["image"]],
+        "artist.html": [site["portrait"]["image"]],
+        "photodump.html": ["journal/" + j["image"] for j in site["journal"][:2]],
+        "shop.html": row([w for w in gallery if listed(w) and not w.get("isPrint")], 4),
+    }
+    for series in series_names:
+        key = "gallery.html#" + slug(series)
+        hints[key] = row([w for w in gallery if w["series"] == series], 3)
+        hints.setdefault("gallery.html", hints[key])
+    return inline_json(hints)
+
+
 def _render_pages(preview):
     base = (SRC / "templates/base.html").read_text(encoding="utf-8")
     # stamp the stylesheet and script with their content hash so browsers never show a stale copy
@@ -371,13 +419,8 @@ def _render_pages(preview):
         base = base.replace(f'"{asset}"', f'"{asset}?v={stamp}"')
     common = dict(original_inquiry=shop_label("Original inquiry button"),
                   print_inquiry=shop_label("Print inquiry button"), name=e(site["name"]), tagline=e(site["tagline"]), year=date.today().year, **contact_bits())
-    lightbox_data = json.dumps(
-        {w["id"]: {k: w[k] for k in ("title", "series", "image", "width", "height", "sold")}
-         | {"meta": meta_line(w), "details": viewer_details(w), "price": price(w),
-            "forSale": w["forSale"] and site["shop"]["prints" if w.get("isPrint") else "originals"]["enabled"],
-            "isPrint": w.get("isPrint", False)} for w in works if w["series"] in series_names},
-        ensure_ascii=False,
-    ).replace("</", "<\\/")
+    gallery = [w for w in works if w["series"] in series_names]
+    common["page_images"] = page_images(gallery)
     for filename, (title, build, body_class) in PAGES.items():
         body = render((SRC / "templates" / filename).read_text(encoding="utf-8"), **build(), **common)
         if filename == "shop.html":
@@ -390,7 +433,7 @@ def _render_pages(preview):
         html = render(
             base, body=body, nav=nav,
             # the 404 page can be served for any path, so its links must be root-relative
-            base='<base href="/">\n' if filename == "404.html" else "", body_class=body_class, works_json=lightbox_data,
+            base='<base href="/">\n' if filename == "404.html" else "", body_class=body_class, works_json=page_work_data(filename, gallery),
             title=f"{title} · {site['name']}" if title else f"{site['name']} · {site['tagline']}",
             description=e(site["description"]), **common,
         )

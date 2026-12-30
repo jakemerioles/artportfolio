@@ -28,8 +28,10 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 
-  ::view-transition-group(root) {
-    animation-duration: 300ms;
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 260ms;
     animation-timing-function: ease-in-out;
   }
 
@@ -311,7 +313,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .js .series { scroll-margin-top: 100vh; }
 .js .series-heading { display: none; }
 .js .series[hidden] { display: none; }
-.series-wrap { min-height: 50vh; }
+.series-wrap { position: relative; min-height: 50vh; }
+.series.leaving { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 
 .shop-guide { margin: 0 var(--gutter) 2rem; }
 .shop-guide {
@@ -465,6 +468,7 @@ html:has(.lightbox[open]) {
 .lightbox[open] { animation: fade 0.3s ease; }
 @keyframes fade { from { opacity: 0; } }
 
+.lb-figure:focus { outline: none; }
 .lb-figure {
   display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: clamp(1.5rem, 4vw, 4rem);
   height: 100%; padding: 4.5rem var(--gutter) 3rem;
@@ -514,8 +518,11 @@ html:has(.lightbox[open]) {
 .lb-prev:hover, .lb-next:hover { color: var(--muted); }
 .lb-prev { left: var(--gutter); }
 .lb-next { left: calc(var(--gutter) + 3.25rem); }
-.lb-close:is(:hover, :focus-visible),
+.lb-close:focus-visible,
 .lb-inquire:is(:hover, :focus-visible) { border-color: var(--ink); background: #ded8cc; }
+@media (hover: hover) and (pointer: fine) {
+  .lb-close:hover { border-color: var(--ink); background: #ded8cc; }
+}
 
 /* ---------- smaller screens ---------- */
 

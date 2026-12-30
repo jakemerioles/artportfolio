@@ -38,21 +38,95 @@ if (hero) {
   update();
 }
 
+/* Warm up images only, so following a link still uses native navigation. */
+const connection = navigator.connection;
+const canPreload = !connection?.saveData && !/2g|3g/.test(connection?.effectiveType);
+const narrow = matchMedia("(max-width: 900px)");
+const pages = JSON.parse($("#page-images")?.textContent || "{}");
+const warmed = new Set();
+function preload(src) {
+  if (warmed.has(src)) return;
+  warmed.add(src);
+  const image = new Image();
+  image.fetchPriority = "low";
+  image.onerror = () => warmed.delete(src);
+  image.src = src;
+}
+
+function loadRow(section, priority) {
+  const count = narrow.matches ? 2 : $(".grid-shop", section) ? 4 : 3;
+  const row = $$(".work img", section).slice(0, count);
+  for (const img of row) {
+    if (img.loading !== "eager" || priority === "high") img.fetchPriority = priority;
+    img.loading = "eager";
+  }
+  return Promise.allSettled(row.map(img => img.decode?.()));
+}
+
+if (canPreload) {
+  function prepare(link) {
+    if (link.dataset.series) {
+      const section = document.getElementById(link.dataset.series);
+      if (section?.hidden) loadRow(section, "auto");
+      return;
+    }
+    const urls = pages[link.getAttribute("href")];
+    if (urls) urls.slice(0, narrow.matches ? 2 : 4).forEach(path => preload("assets/img/" + path));
+  }
+  for (const link of $$("a[href]")) {
+    if (!link.dataset.series && !pages[link.getAttribute("href")]) continue;
+    let timer;
+    link.addEventListener("pointerenter", () => { timer = setTimeout(() => prepare(link), 75); });
+    link.addEventListener("pointerleave", () => clearTimeout(timer));
+    link.addEventListener("focus", () => prepare(link));
+    link.addEventListener("pointerdown", () => prepare(link));
+  }
+}
+
 /* ---- gallery and shop: one section at a time ---- */
 const tabs = $$(".tabs a");
 if (tabs.length) {
   const sections = $$(".series");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  let activeSection;
+  let finishFade;
   const pick = () => {
     const hash = decodeURIComponent(location.hash.slice(1));
     const aliases = { digital: "digital-paintings", "digital-portraits": "digital-paintings", mural: "murals" };
     const wanted = aliases[hash] || hash;
     const name = sections.some((s) => s.id === wanted) ? wanted : sections[0].id;
-    sections.forEach((s) => { s.hidden = s.id !== name; });
+    if (activeSection?.id === name) return;
+    const next = document.getElementById(name);
+    finishFade?.();
+    const previous = activeSection;
+    activeSection = next;
+    loadRow(next, "high");
     tabs.forEach((a) => {
       const active = a.dataset.series === name;
       a.classList.toggle("is-active", active);
       a.setAttribute("aria-current", active ? "location" : "false");
     });
+    // Fade only the panels. Navigation stays live even during rapid clicks.
+    if (!previous || !motion.matches || !next.animate) {
+      sections.forEach(section => { section.hidden = section !== next; });
+      return;
+    }
+    previous.classList.add("leaving");
+    previous.inert = true;
+    next.hidden = false;
+    const timing = { duration: 260, easing: "ease-in-out" };
+    const outgoing = previous.animate({ opacity: [1, 0] }, { ...timing, fill: "forwards" });
+    const incoming = next.animate({ opacity: [0, 1] }, timing);
+    finishFade = () => {
+      previous.hidden = true;
+      previous.inert = false;
+      previous.classList.remove("leaving");
+      outgoing.onfinish = null;
+      outgoing.cancel();
+      incoming.cancel();
+      finishFade = null;
+    };
+    outgoing.onfinish = finishFade;
   };
   tabs.forEach((a) => a.addEventListener("click", (event) => {
     event.preventDefault();
@@ -61,12 +135,20 @@ if (tabs.length) {
   }));
   window.addEventListener("hashchange", pick);
   pick();
+
+  // After the visible row, warm one hidden series at a time, never the full catalog.
+  if (canPreload) window.addEventListener("load", async () => {
+    for (const section of sections) {
+      if (!section.hidden || document.hidden) continue;
+      await loadRow(section, "low");
+    }
+  }, { once: true });
 }
 
 /* ---- lightbox: click a painting, see it large with its details ---- */
 const dialog = $(".lightbox");
 const dataEl = $("#works-data");
-if (dialog && dataEl && typeof dialog.showModal === "function") {
+if (dialog && dataEl && $(".work") && typeof dialog.showModal === "function") {
   const works = JSON.parse(dataEl.textContent);
   const stage = $(".lb-image", dialog);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -76,11 +158,20 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
   let index = 0;
 
   let revision = 0;
+  let neighborTimer;
+  dialog.addEventListener("close", () => {
+    ++revision;
+    clearTimeout(neighborTimer);
+    stage.replaceChildren();
+  });
   const draw = async () => {
+    clearTimeout(neighborTimer);
     const request = ++revision;
     const id = order[index];
     const w = works[id];
     const img = new Image();
+    img.fetchPriority = "high";
+    img.decoding = "async";
     img.src = `assets/img/works/${w.image}`;
     img.width = w.width;
     img.height = w.height;
@@ -100,7 +191,16 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
     dialog.style.setProperty("--painting-ratio", w.width / w.height);
     const layer = document.createElement("div");
     layer.className = "lb-layer";
-    layer.append(img);
+    if (dialog.open || img.complete && img.naturalWidth) {
+      layer.append(img);
+    } else {
+      // Show the cached grid image immediately while the full painting decodes.
+      const preview = new Image();
+      preview.alt = img.alt;
+      preview.src = img.src.replace(/\.jpg$/, "-sm.jpg");
+      layer.append(preview);
+      img.decode().then(() => layer.replaceChildren(img)).catch(() => {});
+    }
     if (dialog.open && !reducedMotion.matches && layer.animate) {
       // Fade both images so the edges of a wider painting disappear gradually.
       const previous = stage.lastElementChild;
@@ -130,6 +230,14 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
     const many = order.length > 1;
     $(".lb-prev", dialog).hidden = !many;
     $(".lb-next", dialog).hidden = !many;
+    if (many && canPreload) {
+      neighborTimer = setTimeout(() => {
+        for (const step of [1, -1]) {
+          const next = order[(index + step + order.length) % order.length];
+          preload("assets/img/works/" + works[next].image);
+        }
+      }, 300);
+    }
   };
   const step = (n) => { index = (index + n + order.length) % order.length; draw(); };
 
@@ -144,6 +252,10 @@ if (dialog && dataEl && typeof dialog.showModal === "function") {
     index = order.indexOf(tile.dataset.work);
     draw();
     dialog.showModal();
+    // Focus the artwork on tap or click. Keyboard users start on Close.
+    if (event.detail > 0 || event.pointerType === "touch") {
+      $(".lb-figure", dialog).focus({ preventScroll: true });
+    }
   });
 
   $(".lb-close", dialog).addEventListener("click", () => dialog.close());
