@@ -607,6 +607,10 @@ html:has(.lightbox[open]) {
   .footer-links { text-align: left; }
 }
 
+@media (max-width: 640px), (pointer: coarse) and (max-height: 640px) {
+  .grid:not(.grid-shop) .cap { display: none; }
+}
+
 @media (max-width: 460px) {
   .grid:not(.grid-shop) .work { width: 100%; }
 }
