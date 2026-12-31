@@ -149,24 +149,6 @@
   ],
   "works": [
     {
-      "id": "dsc-4222",
-      "title": "Trees Near Sather Gate",
-      "series": "Landscapes",
-      "year": 2026,
-      "medium": "Oil on canvas panel",
-      "size": "16\" x 20\"",
-      "forSale": true,
-      "sold": false,
-      "price": 310,
-      "image": "dsc-4222-myavu7ch.jpg",
-      "width": 1800,
-      "height": 1429,
-      "printListing": {
-        "price": null,
-        "sold": false
-      }
-    },
-    {
       "id": "golden-gate",
       "title": "Golden Gate Bridge, Sunset",
       "series": "Landscapes",
@@ -297,6 +279,24 @@
       "image": "stair-and-arch.jpg",
       "width": 1504,
       "height": 2000
+    },
+    {
+      "id": "dsc-4222",
+      "title": "Trees Near Sather Gate",
+      "series": "Landscapes",
+      "year": 2026,
+      "medium": "Oil on canvas panel",
+      "size": "16\" x 20\"",
+      "forSale": true,
+      "sold": false,
+      "price": 310,
+      "image": "dsc-4222-myavu7ch.jpg",
+      "width": 1800,
+      "height": 1429,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "last-light",
