@@ -18,7 +18,7 @@
   "works": [
     {
       "id": "golden-gate",
-      "title": "",
+      "title": "Golden Gate Bridge, Sunset",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -33,7 +33,7 @@
     },
     {
       "id": "evening-arch",
-      "title": "",
+      "title": "Sunset Through the Arch",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -108,7 +108,7 @@
     },
     {
       "id": "sather-gate-noon",
-      "title": "",
+      "title": "Sather Gate at Noon",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -123,7 +123,7 @@
     },
     {
       "id": "stair-and-arch",
-      "title": "",
+      "title": "Steps to the Arch",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -138,7 +138,7 @@
     },
     {
       "id": "last-light",
-      "title": "",
+      "title": "Sunset at the Beach",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -153,7 +153,7 @@
     },
     {
       "id": "the-campanile",
-      "title": "",
+      "title": "Campanile on a Gray Day",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -168,7 +168,7 @@
     },
     {
       "id": "campus-gateway",
-      "title": "",
+      "title": "Walking Through Sather Gate",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -183,7 +183,7 @@
     },
     {
       "id": "across-the-lawn",
-      "title": "",
+      "title": "Across the Lawn",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -198,7 +198,7 @@
     },
     {
       "id": "afternoon-street",
-      "title": "",
+      "title": "Neighborhood Street",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -213,7 +213,7 @@
     },
     {
       "id": "green-canopy",
-      "title": "",
+      "title": "Neighborhood Tree",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -228,7 +228,7 @@
     },
     {
       "id": "blue-night",
-      "title": "",
+      "title": "Blue Night",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -243,7 +243,7 @@
     },
     {
       "id": "the-view-downhill",
-      "title": "",
+      "title": "Neighborhood Entrance",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -258,7 +258,7 @@
     },
     {
       "id": "open-field",
-      "title": "",
+      "title": "Golf Course",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -273,7 +273,7 @@
     },
     {
       "id": "palms",
-      "title": "",
+      "title": "Park Palm Trees",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -288,7 +288,7 @@
     },
     {
       "id": "clouds-at-night",
-      "title": "",
+      "title": "Clouds After Dark",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -303,7 +303,7 @@
     },
     {
       "id": "across-the-street",
-      "title": "",
+      "title": "Across the Street",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -318,7 +318,7 @@
     },
     {
       "id": "the-winding-path",
-      "title": "",
+      "title": "Backyard Path",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -333,7 +333,7 @@
     },
     {
       "id": "tree-shadows",
-      "title": "",
+      "title": "Front Yard",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -348,13 +348,12 @@
     },
     {
       "id": "courtyard",
-      "title": "",
+      "title": "Home II",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
       "size": null,
-      "forSale": true,
-      "isPrint": true,
+      "forSale": false,
       "sold": false,
       "price": null,
       "image": "courtyard.jpg",
@@ -363,7 +362,7 @@
     },
     {
       "id": "sunlit-wall",
-      "title": "",
+      "title": "East Asian Library Entrance",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -378,7 +377,7 @@
     },
     {
       "id": "intersection",
-      "title": "",
+      "title": "Downtown Berkeley Street",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -393,7 +392,7 @@
     },
     {
       "id": "in-the-shade",
-      "title": "",
+      "title": "California Hall",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -408,7 +407,7 @@
     },
     {
       "id": "across-the-bay",
-      "title": "",
+      "title": "Golden Gate Bridge from Berkeley",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -423,7 +422,7 @@
     },
     {
       "id": "campus-tower",
-      "title": "",
+      "title": "Wheeler Hall",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -438,7 +437,7 @@
     },
     {
       "id": "library-doors",
-      "title": "",
+      "title": "Doe Library",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -752,23 +751,8 @@
       "height": 1800
     },
     {
-      "id": "stairwell",
-      "title": "",
-      "series": "Landscapes",
-      "year": null,
-      "medium": "Oil on canvas panel",
-      "size": null,
-      "forSale": true,
-      "isPrint": true,
-      "sold": false,
-      "price": null,
-      "image": "stairwell.jpg",
-      "width": 1507,
-      "height": 2000
-    },
-    {
       "id": "down-the-avenue",
-      "title": "",
+      "title": "View from Campanile",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -783,7 +767,7 @@
     },
     {
       "id": "blue-windows",
-      "title": "",
+      "title": "Doe Library in Blue",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -798,7 +782,7 @@
     },
     {
       "id": "campanile-and-clouds",
-      "title": "",
+      "title": "Campanile Shade and Sunset",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -813,7 +797,7 @@
     },
     {
       "id": "a-break-in-the-trees",
-      "title": "",
+      "title": "Westside",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -828,7 +812,7 @@
     },
     {
       "id": "beyond-the-foliage",
-      "title": "",
+      "title": "VLSB",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -843,7 +827,7 @@
     },
     {
       "id": "under-the-overhang",
-      "title": "",
+      "title": "Glade Day",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -858,7 +842,7 @@
     },
     {
       "id": "path-through-blue",
-      "title": "",
+      "title": "Shaded Walk",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -872,7 +856,7 @@
     },
     {
       "id": "sather-gate-at-dusk",
-      "title": "",
+      "title": "Sather Gate at Dusk",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -887,7 +871,7 @@
     },
     {
       "id": "bridge-in-the-mist",
-      "title": "",
+      "title": "Golden Gate Bridge, Windy Day",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -902,7 +886,7 @@
     },
     {
       "id": "white-columns",
-      "title": "",
+      "title": "Sproul Hall",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -917,7 +901,7 @@
     },
     {
       "id": "distant-hills",
-      "title": "",
+      "title": "View from Davis Hall",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -932,7 +916,7 @@
     },
     {
       "id": "the-pier",
-      "title": "",
+      "title": "Berkeley Marina",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -946,7 +930,7 @@
     },
     {
       "id": "tower-on-the-easel",
-      "title": "",
+      "title": "Favorite Campanile",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -959,22 +943,8 @@
       "height": 1800
     },
     {
-      "id": "garden-study",
-      "title": "",
-      "series": "Landscapes",
-      "year": null,
-      "medium": "Oil on canvas panel",
-      "size": null,
-      "forSale": false,
-      "sold": false,
-      "price": null,
-      "image": "garden-study.jpg",
-      "width": 1440,
-      "height": 1800
-    },
-    {
       "id": "tower-and-hills",
-      "title": "",
+      "title": "Campanile and the Bay",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -989,7 +959,7 @@
     },
     {
       "id": "coastline",
-      "title": "",
+      "title": "Laguna Beach",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1004,7 +974,7 @@
     },
     {
       "id": "courtyard-study",
-      "title": "",
+      "title": "Home I",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1018,7 +988,7 @@
     },
     {
       "id": "the-fence",
-      "title": "",
+      "title": "Backyard Tree",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1032,7 +1002,7 @@
     },
     {
       "id": "hazy-hills",
-      "title": "",
+      "title": "Cloudy Beach",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1046,7 +1016,7 @@
     },
     {
       "id": "oak-grove",
-      "title": "",
+      "title": "Trees Along the Pond",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1060,7 +1030,7 @@
     },
     {
       "id": "tower-and-tree",
-      "title": "",
+      "title": "First Campanile Painting",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1074,7 +1044,7 @@
     },
     {
       "id": "sunset-through-pines",
-      "title": "",
+      "title": "Nothing Lasts Forever",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1088,7 +1058,7 @@
     },
     {
       "id": "mountain-road",
-      "title": "",
+      "title": "Headlights on the Bend",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1103,7 +1073,7 @@
     },
     {
       "id": "moonlight",
-      "title": "",
+      "title": "Crescent Moon",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1118,7 +1088,7 @@
     },
     {
       "id": "stars-over-pines",
-      "title": "",
+      "title": "The Road After Sunset",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1133,7 +1103,7 @@
     },
     {
       "id": "after-sunset",
-      "title": "",
+      "title": "Sedona, Arizona",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1148,7 +1118,7 @@
     },
     {
       "id": "eucalyptus",
-      "title": "",
+      "title": "Eucalyptus Trees",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1162,7 +1132,7 @@
     },
     {
       "id": "garden-steps",
-      "title": "",
+      "title": "Flowers by the Steps",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1176,7 +1146,7 @@
     },
     {
       "id": "between-the-trees",
-      "title": "",
+      "title": "Gazebo",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1190,7 +1160,7 @@
     },
     {
       "id": "long-shadows",
-      "title": "",
+      "title": "Afternoon Shadows",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1204,7 +1174,7 @@
     },
     {
       "id": "campus-walk",
-      "title": "",
+      "title": "Cloudy Backyard Walkway",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1218,7 +1188,7 @@
     },
     {
       "id": "the-terrace",
-      "title": "",
+      "title": "Campus Building",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1232,7 +1202,7 @@
     },
     {
       "id": "wildflowers",
-      "title": "",
+      "title": "Dandelions",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1277,7 +1247,7 @@
     },
     {
       "id": "passageway",
-      "title": "",
+      "title": "Grimes Shade",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1291,7 +1261,7 @@
     },
     {
       "id": "stone-entrance",
-      "title": "",
+      "title": "VLSB Entrance",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1305,7 +1275,7 @@
     },
     {
       "id": "arched-windows",
-      "title": "",
+      "title": "Hearst Mining",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1319,7 +1289,7 @@
     },
     {
       "id": "campus-in-blue",
-      "title": "",
+      "title": "Side of Doe",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1333,7 +1303,7 @@
     },
     {
       "id": "through-the-branches",
-      "title": "",
+      "title": "Moffit Path",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1347,7 +1317,7 @@
     },
     {
       "id": "city-corner",
-      "title": "",
+      "title": "Telegraph",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1361,7 +1331,7 @@
     },
     {
       "id": "under-the-oaks",
-      "title": "",
+      "title": "Campanile Tree",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1375,7 +1345,7 @@
     },
     {
       "id": "the-clearing",
-      "title": "",
+      "title": "Oak Study",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1389,7 +1359,7 @@
     },
     {
       "id": "library-steps",
-      "title": "",
+      "title": "Doe Library Steps",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1403,7 +1373,7 @@
     },
     {
       "id": "among-the-trees",
-      "title": "",
+      "title": "Unit 2",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1417,7 +1387,7 @@
     },
     {
       "id": "gate-study",
-      "title": "",
+      "title": "Sather Gate Colors",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1431,7 +1401,7 @@
     },
     {
       "id": "street-in-progress",
-      "title": "",
+      "title": "View From Campanile",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1445,7 +1415,7 @@
     },
     {
       "id": "the-balcony",
-      "title": "",
+      "title": "Moffit",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1459,7 +1429,7 @@
     },
     {
       "id": "campus-plaza",
-      "title": "",
+      "title": "Dwinelle",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1473,7 +1443,7 @@
     },
     {
       "id": "at-the-gate",
-      "title": "",
+      "title": "Sather Gate, Sunset",
       "series": "Landscapes",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1502,7 +1472,7 @@
     },
     {
       "id": "pink-and-teal",
-      "title": "",
+      "title": "Above the Clouds",
       "series": "Abstract",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -1517,7 +1487,7 @@
     },
     {
       "id": "color-blocks",
-      "title": "",
+      "title": "Shapes",
       "series": "Abstract",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2527,7 +2497,7 @@
     },
     {
       "id": "you-matter",
-      "title": "",
+      "title": "You Matter",
       "series": "Murals",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2541,7 +2511,7 @@
     },
     {
       "id": "the-bench",
-      "title": "",
+      "title": "You Matter, Bench Detail",
       "series": "Murals",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2555,7 +2525,7 @@
     },
     {
       "id": "courtyard-mural",
-      "title": "",
+      "title": "You Matter, Courtyard View",
       "series": "Murals",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2569,7 +2539,7 @@
     },
     {
       "id": "under-the-walkway",
-      "title": "",
+      "title": "COFA Mural from the Walkway",
       "series": "Murals",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2583,7 +2553,7 @@
     },
     {
       "id": "mural-in-sunlight",
-      "title": "",
+      "title": "COFA Mural",
       "series": "Murals",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2639,7 +2609,7 @@
     },
     {
       "id": "in-progress",
-      "title": "",
+      "title": "You Matter, Painting Crew",
       "series": "Murals",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2653,7 +2623,7 @@
     },
     {
       "id": "blossoms",
-      "title": "",
+      "title": "Pink Blossoms",
       "series": "Other",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2668,7 +2638,7 @@
     },
     {
       "id": "dog-portrait",
-      "title": "",
+      "title": "Little White Dog",
       "series": "Other",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2682,7 +2652,7 @@
     },
     {
       "id": "resting-dog",
-      "title": "",
+      "title": "Sleeping Dog",
       "series": "Other",
       "year": null,
       "medium": "Oil on canvas panel",
@@ -2696,7 +2666,7 @@
     },
     {
       "id": "portrait",
-      "title": "",
+      "title": "Portrait in Side Light",
       "series": "Other",
       "year": null,
       "medium": "Oil on canvas panel",
