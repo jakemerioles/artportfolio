@@ -276,16 +276,18 @@ def clean_site(incoming, current, catalog):
     if not isinstance(incoming, dict):
         raise Invalid("site")
     site = dict(current)
-    if "portrait" in incoming:
-        portrait = incoming["portrait"]
+    for key in ("portrait", "homePortrait"):
+        if key not in incoming:
+            continue
+        portrait = incoming[key]
         if not isinstance(portrait, dict):
             raise Invalid("portrait")
         image = text(portrait.get("image"), 100, "portrait image")
         position = text(portrait.get("position"), 12, "portrait position")
         if not PORTRAIT_RE.fullmatch(image) or not re.fullmatch(r"(100|[0-9]{1,2})% (100|[0-9]{1,2})%", position):
             raise Invalid("portrait image or position")
-        site["portrait"] = dict(image=image, position=position,
-                                alt=text(portrait.get("alt"), 250, "portrait description"))
+        site[key] = dict(image=image, position=position,
+                         alt=text(portrait.get("alt"), 250, "portrait description"))
     if "shop" in incoming:
         shop = incoming["shop"]
         if not isinstance(shop, dict) or "shop" not in current:
@@ -382,9 +384,10 @@ def images_used(catalog, site):
     hero = (site.get("hero") or {}).get("image")
     if hero:
         used.add(WORKS_DIR + hero)
-    portrait = (site.get("portrait") or {}).get("image")
-    if portrait:
-        used.add(PORTRAIT_DIR + portrait)
+    for key in ("portrait", "homePortrait"):
+        portrait = (site.get(key) or {}).get("image")
+        if portrait:
+            used.add(PORTRAIT_DIR + portrait)
     for card in site.get("cards", []):
         if card.get("image"):
             used.add("src/assets/img/" + card["image"])

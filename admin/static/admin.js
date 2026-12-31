@@ -76,7 +76,8 @@ function content() {
     site: {
       homeStatement: site.homeStatement, statement: site.statement,
       bio: site.bio, features: site.features, contact: site.contact, shop: site.shop,
-      featured: site.featured, hero: site.hero.work, journal: site.journal, portrait: site.portrait,
+      featured: site.featured, hero: site.hero.work, journal: site.journal,
+      portrait: site.portrait, homePortrait: site.homePortrait,
     },
   };
 }
@@ -113,6 +114,7 @@ async function load() {
     Object.assign(work, { forSale: false, price: null, sold: false });
   }
   site = S.site;
+  site.homePortrait ??= { ...site.portrait };
   site.homeStatement ??= site.statement;
   loadedSha = S.sha;
   files = {};
@@ -924,23 +926,25 @@ function editPhoto(item) {
 
 let sitePanel = "home";
 
-async function replacePortrait([file]) {
-  const old = PORTRAIT + site.portrait.image;
+async function replacePortrait(key, [file]) {
+  const old = PORTRAIT + site[key].image;
   await addImages([file], async photo => {
     const { blob } = await shrink(photo, 1600, 0.9);
-    const image = "artist-profile-" + Date.now().toString(36) + ".jpg";
+    const image = "artist-profile-" + key[0] + Date.now().toString(36) + ".jpg";
     await stage(PORTRAIT + image, blob);
     return { image, position: "50% 50%", alt: site.name };
   }, portrait => {
     if (previews[old]) URL.revokeObjectURL(previews[old]);
     delete previews[old];
     delete files[old];
-    site.portrait = portrait;
+    site[key] = portrait;
   });
 }
 
 function portraitEditor() {
-  const photo = site.portrait;
+  const home = sitePanel === "home";
+  const key = home ? "homePortrait" : "portrait";
+  const photo = site[key];
   const preview = h("img", { src: src(PORTRAIT + photo.image), alt: photo.alt });
   preview.style.objectPosition = photo.position;
   const position = photo.position.split(" ");
@@ -954,8 +958,8 @@ function portraitEditor() {
   }));
   return h("section", { class: "portrait-editor " + sitePanel }, preview,
     h("div", { class: "portrait-controls" },
-      h("strong", {}, "Profile photo · Homepage and About"),
-      h("button", { onclick: () => pick(replacePortrait, false) }, "Change photo"),
+      h("strong", {}, home ? "Homepage photo" : "About photo"),
+      h("button", { onclick: () => pick(files => replacePortrait(key, files), false) }, "Change photo"),
       h("div", { class: "fields" }, slider("Horizontal position", 0), slider("Vertical position", 1)),
       field("Image description", textInput(photo, "alt", { maxLength: 250 }))));
 }

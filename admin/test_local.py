@@ -54,12 +54,13 @@ class PublishTest(unittest.TestCase):
         with patch.object(self.ws, "git", self.run_git), patch.object(server, "live_revision", return_value=""):
             return self.ws.publish(self.payload)
 
-    def test_shared_portrait(self):
+    def test_independent_portraits(self):
         import runpy
         portrait = dict(image="artist-profile-test.jpg", position="40% 70%", alt="Jake & easel")
         path = server.PORTRAIT_DIR + portrait["image"]
         data = b"\xff\xd8\xffportrait"
-        self.payload["site"]["portrait"] = portrait
+        about = self.payload["site"]["portrait"].copy()
+        self.payload["site"]["homePortrait"] = portrait
         self.payload["files"] = {path: base64.b64encode(data).decode()}
         self.assertFalse(self.publish()["pending"])
         self.assertEqual(self.ws.image(path), data)
@@ -68,11 +69,11 @@ class PublishTest(unittest.TestCase):
         build["site"].update(self.ws.state()["site"])
         build["render_pages"].__globals__["DIST"] = self.ws.root
         build["render_pages"]()
-        for name in ("index.html", "artist.html"):
+        for name, photo in (("index.html", portrait), ("artist.html", about)):
             html = (self.ws.root / name).read_text(encoding="utf-8")
-            self.assertIn('src="assets/img/artist-profile-test.jpg"', html)
-            self.assertIn("object-position: 40% 70%", html)
-            self.assertIn("Jake &amp; easel", html)
+            self.assertIn(f'src="assets/img/{photo["image"]}"', html)
+            self.assertIn("object-position: " + photo["position"], html)
+            self.assertIn(escape(photo["alt"]), html)
 
     def test_upload_and_retry(self):
         image = "dashboard-test.jpg"

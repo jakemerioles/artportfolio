@@ -137,7 +137,7 @@ def page_home():
             f'<span class="series-card-text"><span class="series-card-name">{e(s)}</span>'
             f'<span class="series-card-count">{count}</span></span></a>'
         )
-    p = site["portrait"]
+    p = site.get("homePortrait", site["portrait"])
     return dict(
         hero_image=hero["image"], hero_position=hero["position"],
         hero_title=e(by_id[hero["work"]]["title"] or "Featured artwork"),
@@ -381,6 +381,8 @@ def main():
     assets = SRC / "assets"
     images = assets / "img"
     public = {images / site["portrait"]["image"], images / "works" / site["hero"]["image"]}
+    if "homePortrait" in site:
+        public.add(images / site["homePortrait"]["image"])
     public.update(images / "journal" / j["image"] for j in site["journal"])
     for work in works:
         if work["series"] in series_names:

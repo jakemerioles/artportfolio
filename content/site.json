@@ -131,6 +131,11 @@
     "position": "50% 50%"
   },
   "featured": [],
+  "homePortrait": {
+    "image": "artist-profile-easel.jpg",
+    "position": "50% 78%",
+    "alt": "Jake Merioles standing beside his painting and easel under the trees"
+  },
   "portrait": {
     "image": "artist-profile.jpg",
     "position": "50% 30%",
