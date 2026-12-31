@@ -76,7 +76,7 @@ function content() {
     site: {
       homeStatement: site.homeStatement, statement: site.statement,
       bio: site.bio, features: site.features, contact: site.contact, shop: site.shop,
-      featured: site.featured, hero: site.hero.work, journal: site.journal,
+      featured: site.featured, hero: site.hero.work, journal: site.journal, portrait: site.portrait,
     },
   };
 }
@@ -169,6 +169,7 @@ setInterval(async () => {
 
 const WORKS = "src/assets/img/works/";
 const JOURNAL = "src/assets/img/journal/";
+const PORTRAIT = "src/assets/img/";
 const small = (name) => name.replace(".jpg", "-sm.jpg");
 const src = (path) => previews[path] || (S.local ? "/api/image/" + path :
   `https://raw.githubusercontent.com/${S.repo}/${loadedSha}/${path}`);
@@ -923,6 +924,42 @@ function editPhoto(item) {
 
 let sitePanel = "home";
 
+async function replacePortrait([file]) {
+  const old = PORTRAIT + site.portrait.image;
+  await addImages([file], async photo => {
+    const { blob } = await shrink(photo, 1600, 0.9);
+    const image = "artist-profile-" + Date.now().toString(36) + ".jpg";
+    await stage(PORTRAIT + image, blob);
+    return { image, position: "50% 50%", alt: site.name };
+  }, portrait => {
+    if (previews[old]) URL.revokeObjectURL(previews[old]);
+    delete previews[old];
+    delete files[old];
+    site.portrait = portrait;
+  });
+}
+
+function portraitEditor() {
+  const photo = site.portrait;
+  const preview = h("img", { src: src(PORTRAIT + photo.image), alt: photo.alt });
+  preview.style.objectPosition = photo.position;
+  const position = photo.position.split(" ");
+  const slider = (label, axis) => field(label, h("input", {
+    type: "range", min: 0, max: 100, value: parseInt(position[axis], 10),
+    oninput: event => {
+      position[axis] = event.target.value + "%";
+      preview.style.objectPosition = photo.position = position.join(" ");
+      touched();
+    },
+  }));
+  return h("section", { class: "portrait-editor " + sitePanel }, preview,
+    h("div", { class: "portrait-controls" },
+      h("strong", {}, "Profile photo · Homepage and About"),
+      h("button", { onclick: () => pick(replacePortrait, false) }, "Change photo"),
+      h("div", { class: "fields" }, slider("Horizontal position", 0), slider("Vertical position", 1)),
+      field("Image description", textInput(photo, "alt", { maxLength: 250 }))));
+}
+
 function renderSite() {
   const sections = [["home", "Homepage"], ["about", "About"], ["features", "Features"], ["contact", "Contact"]];
   const nav = h("nav", { class: "chips", "aria-label": "Site content" },
@@ -966,7 +1003,8 @@ function renderSite() {
       field("LinkedIn link", textInput(c.linkedin, "url", { type: "url" })),
     ),
   };
-  view.replaceChildren(h("div", { class: "form" }, nav, panels[sitePanel]()));
+  const showPortrait = sitePanel === "home" || sitePanel === "about";
+  view.replaceChildren(h("div", { class: "form" }, nav, showPortrait && portraitEditor(), panels[sitePanel]()));
 }
 
 /* ---------- visitors ---------- */

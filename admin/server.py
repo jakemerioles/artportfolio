@@ -46,6 +46,7 @@ MAX_IMAGE = 4 * 1024 * 1024
 
 WORKS_DIR = "src/assets/img/works/"
 JOURNAL_DIR = "src/assets/img/journal/"
+PORTRAIT_DIR = "src/assets/img/"
 
 
 # ---------------------------------------------------------------- GitHub
@@ -157,6 +158,16 @@ class Invalid(Exception):
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 IMAGE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}\.jpg$")
+PORTRAIT_RE = re.compile(r"artist-profile(?:-[a-z0-9]{1,32})?\.jpg")
+
+
+def valid_image_path(path):
+    folder, _, name = path.rpartition("/")
+    if folder + "/" == PORTRAIT_DIR:
+        return bool(PORTRAIT_RE.fullmatch(name))
+    return folder + "/" in (WORKS_DIR, JOURNAL_DIR) and bool(IMAGE_RE.fullmatch(name))
+
+
 SERIES_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 -]{0,39}$")
 URL_RE = re.compile(r"^https?://[^\s\"'<>]{1,300}$")
 
@@ -265,6 +276,16 @@ def clean_site(incoming, current, catalog):
     if not isinstance(incoming, dict):
         raise Invalid("site")
     site = dict(current)
+    if "portrait" in incoming:
+        portrait = incoming["portrait"]
+        if not isinstance(portrait, dict):
+            raise Invalid("portrait")
+        image = text(portrait.get("image"), 100, "portrait image")
+        position = text(portrait.get("position"), 12, "portrait position")
+        if not PORTRAIT_RE.fullmatch(image) or not re.fullmatch(r"(100|[0-9]{1,2})% (100|[0-9]{1,2})%", position):
+            raise Invalid("portrait image or position")
+        site["portrait"] = dict(image=image, position=position,
+                                alt=text(portrait.get("alt"), 250, "portrait description"))
     if "shop" in incoming:
         shop = incoming["shop"]
         if not isinstance(shop, dict) or "shop" not in current:
@@ -363,7 +384,7 @@ def images_used(catalog, site):
         used.add(WORKS_DIR + hero)
     portrait = (site.get("portrait") or {}).get("image")
     if portrait:
-        used.add("src/assets/img/" + portrait)
+        used.add(PORTRAIT_DIR + portrait)
     for card in site.get("cards", []):
         if card.get("image"):
             used.add("src/assets/img/" + card["image"])
@@ -434,8 +455,7 @@ def clean_uploads(payload):
     if not isinstance(files, dict) or len(files) > 200:
         raise Invalid("files")
     for path, encoded in files.items():
-        folder, _, name = path.rpartition("/")
-        if folder + "/" not in (WORKS_DIR, JOURNAL_DIR) or not IMAGE_RE.fullmatch(name):
+        if not valid_image_path(path):
             raise Invalid("file name")
         try:
             raw = base64.b64decode(encoded, validate=True)

@@ -101,8 +101,7 @@ class Workspace:
 
     def image(self, path):
         import server
-        folder, _, name = path.rpartition("/")
-        if folder + "/" not in (server.WORKS_DIR, server.JOURNAL_DIR) or not server.IMAGE_RE.fullmatch(name):
+        if not server.valid_image_path(path):
             return None
         file = self.root / path
         return file.read_bytes() if file.is_file() else None
