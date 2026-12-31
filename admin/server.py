@@ -227,6 +227,16 @@ def clean_catalog(catalog, note):
             "width": whole(w.get("width"), 1, 20000, "width"),
             "height": whole(w.get("height"), 1, 20000, "height"),
         })
+        if "printListing" in w:
+            listing = w["printListing"]
+            if (w.get("isPrint") or not isinstance(listing, dict)
+                    or not isinstance(listing.get("sold"), bool)):
+                raise Invalid("print listing")
+            amount = listing.get("price")
+            out[-1]["printListing"] = {
+                "price": None if amount is None else whole(amount, 0, 10_000_000, "print price"),
+                "sold": listing["sold"],
+            }
     result = {}
     if note is not None:
         result["_note"] = note
@@ -239,6 +249,13 @@ def clean_catalog(catalog, note):
     ):
         raise Invalid("series cover")
     result["covers"] = covers
+    if "shopOrder" in catalog:
+        order = catalog["shopOrder"]
+        if (not isinstance(order, list) or len(order) > len(out)
+                or any(not isinstance(wid, str) or wid not in membership for wid in order)
+                or len(set(order)) != len(order)):
+            raise Invalid("shop order")
+        result["shopOrder"] = order
     result["works"] = out
     return result
 

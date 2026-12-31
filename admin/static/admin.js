@@ -36,6 +36,7 @@ const previews = {};     // repo path -> blob: URL for images added in this sess
 let tab = "works";
 let seriesFilter = "";
 let shopFilter = "all";
+let printFilter = "all";
 let busy = false;
 let note = "";
 let noteBad = false;
@@ -60,9 +61,18 @@ async function api(path, body) {
 
 /* ---------- state ---------- */
 
+// Keep independent sale state in the editor. Preserve the existing print-only
+// file format when there is no original price or status to retain.
+function storedWork(work) {
+  if (!work.printListing || work.forSale || work.sold || work.price != null) return work;
+  const { printListing, ...painting } = work;
+  return { ...painting, ...printListing, forSale: true, isPrint: true };
+}
+
 function content() {
   return {
-    catalog: { series: catalog.series, covers: catalog.covers, works: catalog.works },
+    catalog: { series: catalog.series, covers: catalog.covers, works: catalog.works.map(storedWork),
+      shopOrder: catalog.shopOrder },
     site: {
       homeStatement: site.homeStatement, statement: site.statement,
       bio: site.bio, features: site.features, contact: site.contact, shop: site.shop,
@@ -96,6 +106,12 @@ async function load() {
   saveBtn.title = S.local ? "Save locally and publish to jakemerioles.com" : "Publish to jakemerioles.com";
   catalog = S.catalog;
   catalog.covers ??= {};
+  for (const work of catalog.works) {
+    if (!work.isPrint) continue;
+    if (work.forSale) work.printListing = { price: work.price, sold: work.sold };
+    delete work.isPrint;
+    Object.assign(work, { forSale: false, price: null, sold: false });
+  }
   site = S.site;
   site.homeStatement ??= site.statement;
   loadedSha = S.sha;
@@ -309,9 +325,12 @@ function move(list, item, step, sameGroup) {
 }
 function show(...children) {
   editor.replaceChildren(...children);
+  editor.returnValue = "";
   if (!editor.open) editor.showModal();
 }
-editor.addEventListener("close", render);
+editor.addEventListener("close", () => {
+  if (editor.returnValue !== "keep-selection") render();
+});
 editor.addEventListener("click", (event) => { if (event.target === editor) editor.close(); });
 
 /* ---------- works ---------- */
@@ -324,7 +343,11 @@ function marks(work, firstInSeries) {
   if (site.hero.work === work.id) bits.push("Splash");
   if (site.featured.includes(work.id)) bits.push("Featured");
   if (work.sold) bits.push("Sold");
-  else if (work.forSale) bits.push(work.price ? `$${work.price.toLocaleString()}` : "For sale");
+  else if (work.forSale) {
+    bits.push("Original");
+    if (work.price) bits.push(`$${work.price.toLocaleString()}`);
+  }
+  if (work.printListing) bits.push(work.printListing.sold ? "Print sold" : "Print");
   return bits.join(" · ");
 }
 
@@ -341,9 +364,10 @@ function reorder(moving, target, after = false) {
   renderWorks();
 }
 
-function startDrag(event, work, selection) {
+function startDrag(event, work, selection, drop = reorder) {
   if (!event.isPrimary || event.button !== 0 || busy) return;
   if (selection.size && !selection.has(work)) return;
+  if ([...selection].some(item => item.series !== work.series)) return;
   if (event.pointerType !== "mouse" && !event.target.closest(".grip")) return;
   const card = event.currentTarget;
   const moving = selection.has(work) ? new Set(selection) : new Set([work]);
@@ -355,7 +379,7 @@ function startDrag(event, work, selection) {
     const next = document.elementFromPoint(x, y)?.closest(".work-item")?.querySelector(".card");
     if (target !== next) target?.classList.remove("drop-before", "drop-after");
     target = next;
-    if (!target || sources.includes(target) || target.dataset.series !== work.series) return;
+    if (!target || sources.includes(target) || target.dataset.series !== card.dataset.series) return;
     const bounds = target.getBoundingClientRect();
     after = x > bounds.left + bounds.width / 2;
     target.classList.toggle("drop-before", !after);
@@ -387,7 +411,7 @@ function startDrag(event, work, selection) {
     const block = click => click.stopImmediatePropagation();
     card.addEventListener("click", block, {capture: true, once: true});
     setTimeout(() => card.removeEventListener("click", block, true), 0);
-    if (destination) reorder(moving, catalog.works.find(w => w.id === destination), after);
+    if (destination) drop(moving, catalog.works.find(w => w.id === destination), after);
   };
 }
 
@@ -397,28 +421,26 @@ function renderWorks() {
   const boxes = new Map();
   let anchor;
   const hint = h("span", { "aria-live": "polite" });
+  const sell = h("button", { class: "primary", onclick: () => chooseShopImages(selected) }, "List for sale");
   const clear = h("button", { onclick: () => {
     selected.clear();
     anchor = null;
     syncSelection();
   } }, "Clear selection");
+  const actions = h("div", { class: "selection-bar row" }, hint, clear, sell);
   function syncSelection() {
     const first = selected.values().next().value;
-    clear.hidden = !first;
-    hint.textContent = first
-      ? selected.size + " selected in " + first.series + ". Drag a selected painting to the insertion line."
-      : "Select paintings to move them together. On touch screens, drag the grip.";
+    actions.hidden = !first;
+    const mixed = [...selected].some(work => work.series !== first.series);
+    hint.textContent = selected.size + " selected" + (mixed ? " across series" : "");
     for (const [work, box] of boxes) {
       box.checked = selected.has(work);
-      box.disabled = !!first && work.series !== first.series;
     }
   }
   function toggle(work, range) {
-    if (boxes.get(work).disabled) return;
-    if (range && anchor && anchor.series === work.series) {
+    if (range && anchor) {
       const a = shown.indexOf(anchor), b = shown.indexOf(work);
-      for (const w of shown.slice(Math.min(a, b), Math.max(a, b) + 1))
-        if (w.series === work.series) selected.add(w);
+      for (const w of shown.slice(Math.min(a, b), Math.max(a, b) + 1)) selected.add(w);
     } else {
       if (selected.has(work)) selected.delete(work);
       else selected.add(work);
@@ -454,11 +476,12 @@ function renderWorks() {
       h("button", { onclick: addSeries }, "+ Add series"),
       empty && catalog.series.length > 1 && h("button", { class: "danger", onclick: removeSeries }, "Remove series"),
     ),
-    h("div", { class: "sort-tip row" }, hint, clear),
+    h("p", { class: "sort-tip" }, "Select paintings to list for sale or drag them within one series. Use All to select across series."),
     h("div", { class: "grid" },
       h("button", { class: "card add", "aria-label": "Add paintings", onclick: () => pick(addWorks, true) }, "+"),
       shown.map(workCard),
     ),
+    actions,
   );
   syncSelection();
 }
@@ -480,40 +503,59 @@ function removeSeries() {
   render();
 }
 
-function chooseShopImages() {
-  const selected = new Set();
+function chooseShopImages(batch) {
+  const selected = new Set(batch);
+  const choices = catalog.works.filter(w => catalog.series.includes(w.series) && (!batch || batch.has(w)));
   const grid = h("div", { class: "grid" });
   const search = h("input", { type: "text", placeholder: "Search by title or series",
     "aria-label": "Search gallery", oninput: filter });
   const price = h("input", { type: "number", min: 1, max: 10000000, step: 1,
     placeholder: "Keep existing prices", inputMode: "numeric" });
-  const type = h("select", {},
-    h("option", { value: "original" }, "Originals"),
-    h("option", { value: "print", selected: shopFilter === "prints" }, "Prints"));
-  const add = h("button", { class: "primary", disabled: true, onclick: () => {
-    if (!price.reportValidity()) return;
+  const type = h("select", { onchange: () => { if (!batch) { selected.clear(); filter(); } update(); } },
+    h("option", { value: "originals" }, "Originals"),
+    h("option", { value: "prints", selected: batch
+      ? [...batch].every(w => w.printListing && !w.forSale) : shopFilter === "prints" }, "Prints"));
+  const notice = h("div", { class: "sort-tip", "aria-live": "polite" });
+  const add = h("button", { class: "primary", onclick: () => {
+    if (!selected.size || !price.reportValidity()) return;
+    const prints = type.value === "prints";
+    const sold = [...selected].filter(w => (prints ? w.printListing : w)?.sold).length;
+    if (sold && !confirm(`Mark ${sold} sold painting(s) available again and list the selection?`)) return;
     for (const work of selected) {
-      work.forSale = true;
-      work.isPrint = type.value === "print";
-      if (price.value) work.price = price.valueAsNumber;
+      if (!prints) work.forSale = true;
+      const listing = prints ? (work.printListing ??= { price: null }) : work;
+      listing.sold = false;
+      if (price.value) listing.price = price.valueAsNumber;
     }
-    if (shopFilter !== "all") shopFilter = type.value === "print" ? "prints" : "originals";
+    if (shopFilter !== "all") shopFilter = type.value;
+    printFilter = "all";
     touched();
-    editor.close();
-  } }, "Add to shop (0)");
+    editor.close("listed");
+  } });
+  function update() {
+    const prints = type.value === "prints";
+    const both = [...selected].some(w => prints ? w.forSale : w.printListing);
+    const paused = site.shop?.[type.value]?.enabled === false;
+    add.disabled = !selected.size;
+    add.textContent = "List as " + (prints ? "Prints" : "Originals") + " (" + selected.size + ")";
+    notice.textContent = [
+      both ? "Listings in the other section will stay available at their own prices." : "",
+      paused ? "This section is paused. Listings will appear when you reopen it." : "",
+      "Use Save to publish.",
+    ].filter(Boolean).join(" ");
+  }
   function filter() {
     const query = search.value.trim().toLowerCase();
-    const matches = catalog.works.filter(w => catalog.series.includes(w.series) &&
-      (w.title + " " + w.series).toLowerCase().includes(query));
+    const matches = choices.filter(w => (w.title + " " + w.series).toLowerCase().includes(query));
     grid.replaceChildren(...matches.map(work => {
-      const box = h("input", { type: "checkbox", checked: work.forSale || selected.has(work),
-        disabled: work.forSale, onchange: () => {
+      const listed = !batch && (type.value === "prints" ? !!work.printListing : work.forSale);
+      const box = h("input", { type: "checkbox", checked: listed || selected.has(work),
+        disabled: listed, onchange: () => {
           if (box.checked) selected.add(work);
           else selected.delete(work);
-          add.disabled = !selected.size;
-          add.textContent = "Add to shop (" + selected.size + ")";
+          update();
         } });
-      const status = work.forSale ? "Already in shop" : work.sold ? "Sold" : work.series;
+      const status = [work.forSale && "Original", work.printListing && "Print"].filter(Boolean).join(" + ") || work.series;
       return h("label", { class: "card shop-choice" }, box,
         h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy" }),
         h("span", { class: "name" }, work.title), h("span", { class: "marks" }, status));
@@ -522,13 +564,17 @@ function chooseShopImages() {
     grid.scrollTop = 0;
   }
   filter();
+  update();
   show(h("div", { class: "shop-picker" },
-    h("strong", {}, "Choose paintings from the gallery"), search,
+    h("strong", {}, batch ? "List selected paintings" : "Choose paintings from the gallery"), !batch && search,
     h("div", { class: "fields" }, field("List as", type), field("Price each (USD, optional)", price)),
-    grid, h("div", { class: "row" },
+    grid, notice, h("div", { class: "row" },
       h("button", { onclick: () => editor.close() }, "Cancel"),
       h("span", { class: "spacer" }), add)));
-  search.focus();
+  if (batch) {
+    editor.returnValue = "keep-selection";
+    type.focus();
+  } else search.focus();
 }
 
 let shopPanel = "listings";
@@ -632,28 +678,79 @@ function shopInfo(key) {
     h("p", { class: "sort-tip" }, hints[key]), h("div", { class: "fields" }, fields));
 }
 
+function shopListings() {
+  const rank = new Map(catalog.shopOrder?.map((id, i) => [id, i]));
+  const position = work => rank.get(work.id) ?? rank.size;
+  return catalog.works.filter(w => (w.forSale || w.printListing) && catalog.series.includes(w.series))
+    .sort((a, b) => position(a) - position(b));
+}
+
+function reorderShop(moving, target, after) {
+  if (!target || moving.has(target)) return;
+  const items = shopListings();
+  const rest = items.filter(w => !moving.has(w));
+  const index = rest.indexOf(target);
+  if (index < 0) return;
+  rest.splice(index + Number(after), 0, ...items.filter(w => moving.has(w)));
+  if (rest.every((item, i) => item === items[i])) return;
+  catalog.shopOrder = rest.map(w => w.id);
+  touched();
+  renderShop();
+}
+
 function renderShop() {
   if (site.shop && shopPanel !== "listings" && site.shop[shopPanel]) {
     view.replaceChildren(shopSettings(), shopInfo(shopPanel));
     return;
   }
-  const items = catalog.works.filter(w => w.forSale && catalog.series.includes(w.series));
-  const shown = items.filter(w => shopFilter === "all" || !!w.isPrint === (shopFilter === "prints"));
+  const items = shopListings();
+  const shown = items.filter(w => {
+    if (shopFilter === "all") return true;
+    if (shopFilter === "originals") return w.forSale;
+    const digital = w.series === "Digital Paintings" || /digital/i.test(w.medium);
+    return w.printListing && (printFilter === "all" || digital === (printFilter === "digital"));
+  });
+  const labels = site.shop?.labels || {};
+  const categories = [["all", "All prints"], ["oil", labels["Oil Paintings"] || "Oil Paintings"],
+    ["digital", labels["Digital Work"] || "Digital Work"]];
   const types = [["all", "All"], ["originals", "Originals"], ["prints", "Prints"]];
   view.replaceChildren(
     site.shop ? shopSettings() : "",
     h("div", { class: "chips shop-tools" },
       filters(types, shopFilter, key => { shopFilter = key; renderShop(); }),
       h("span", { class: "spacer" }),
-      h("button", { class: "primary", onclick: chooseShopImages }, "Choose from gallery")),
-    shown.length ? h("div", { class: "grid" }, shown.map(work => {
-      const paused = site.shop?.[work.isPrint ? "prints" : "originals"]?.enabled === false;
-      const status = work.sold ? "Sold" : paused ? "Paused" : "Available";
-      return h("button", { class: "card", onclick: () => editWork(work, true) },
-        h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy" }),
+      h("button", { class: "primary", onclick: () => chooseShopImages() }, "Choose from gallery")),
+    shopFilter === "prints" ? h("div", { class: "chips" },
+      filters(categories, printFilter, key => { printFilter = key; renderShop(); })) : "",
+    shown.length > 1 ? h("p", { class: "sort-tip" },
+      "Drag paintings to reorder the shop, then Save. On touchscreens, drag the grip. Gallery order stays the same.") : "",
+    shown.length ? h("div", { class: "grid" }, shown.map((work, index) => {
+      const listings = [];
+      function line(label, key, listing) {
+        const paused = site.shop?.[key]?.enabled === false;
+        const status = listing.sold ? "Sold" : paused ? "Paused" : "Available";
+        const amount = listing.price ? " · $" + listing.price.toLocaleString("en-US") : "";
+        listings.push(h("span", { class: "marks" }, label + " · " + status + amount));
+      }
+      if (work.forSale && shopFilter !== "prints") line("Original", "originals", work);
+      if (work.printListing && shopFilter !== "originals") line("Print", "prints", work.printListing);
+      return h("div", { class: "work-item" }, h("button", {
+        class: "card", "data-painting": work.id,
+        onpointerdown: event => startDrag(event, work, new Set(), reorderShop),
+        onclick: () => editWork(work, true),
+        "aria-keyshortcuts": "Alt+ArrowLeft Alt+ArrowRight",
+        onkeydown: event => {
+          if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+          event.preventDefault();
+          const later = event.key === "ArrowRight";
+          reorderShop(new Set([work]), shown[index + (later ? 1 : -1)], later);
+          view.querySelector(`[data-painting="${CSS.escape(work.id)}"]`)?.focus();
+        },
+      },
+        h("span", { class: "grip", "aria-hidden": "true" }, "⠿"),
+        h("img", { src: src(WORKS + small(work.image)), alt: "", loading: "lazy", ondragstart: e => e.preventDefault() }),
         h("span", { class: "name" }, work.title),
-        h("span", { class: "marks" }, work.isPrint ? "Print" : "Original", " · ", status),
-        h("span", { class: "listing-price" }, work.price ? "$" + work.price.toLocaleString("en-US") : "No price set"));
+        listings));
     })) : h("p", { class: "empty" }, "No listings here yet. Choose paintings from the gallery."),
   );
 }
@@ -683,14 +780,18 @@ function editWork(work, shop = false) {
   const isSplash = site.hero.work === work.id;
   const again = () => editWork(work, shop);
   editor.scrollTop = 0;
-  const price = h("input", {
-    type: "number", min: "0", max: "10000000", step: "1", inputMode: "numeric", value: work.price ?? "",
-    oninput: (event) => {
-      if (!event.target.validity.valid) return;
-      work.price = event.target.value === "" ? null : event.target.valueAsNumber;
-      touched();
-    },
-  });
+  function priceInput(listing) {
+    return h("input", {
+      type: "number", min: 0, max: 10000000, step: 1, inputMode: "numeric", value: listing.price ?? "",
+      oninput: e => {
+        if (!e.target.validity.valid) return;
+        listing.price = e.target.value === "" ? null : e.target.valueAsNumber;
+        touched();
+      },
+    });
+  }
+  const price = priceInput(work);
+  const printPrice = work.printListing && priceInput(work.printListing);
   const year = h("input", {
     type: "number", min: "1900", max: "2100", step: "1", inputMode: "numeric", value: work.year ?? "",
     oninput: (event) => {
@@ -714,21 +815,26 @@ function editWork(work, shop = false) {
     h("img", { src: src(WORKS + small(work.image)), alt: "" }),
     h("div", { class: "fields" },
       field("Title", textInput(work, "title", { maxLength: 120, placeholder: "Add a title" }), true),
-      shop ? field("Listing type", h("select", { onchange: e => {
-        work.isPrint = e.target.value === "print";
-        if (shopFilter !== "all") shopFilter = work.isPrint ? "prints" : "originals";
-        touched();
-      } }, h("option", { value: "original", selected: !work.isPrint }, "Original"),
-      h("option", { value: "print", selected: !!work.isPrint }, "Print"))) : field("Series", series),
+      !shop && field("Series", series),
       field("Year", year),
       field("Medium", textInput(work, "medium", { maxLength: 80 })),
       sizeField(work),
-      field("Price (USD)", price),
+      field("Original price (USD)", price),
+      printPrice && field("Print price (optional)", printPrice),
     ),
     h("div", { class: "checks" },
-      check(shop ? "Show in shop" : "For sale", work.forSale, (on) => { work.forSale = on; touched(); }),
-      !shop && check("Print", !!work.isPrint, (on) => { work.isPrint = on; touched(); }),
-      check("Sold", work.sold, (on) => { work.sold = on; touched(); }),
+      check("List original", work.forSale, on => { work.forSale = on; touched(); }),
+      check("Original sold", work.sold, on => { work.sold = on; touched(); }),
+      check("List print", !!work.printListing, on => {
+        if (on) work.printListing = { price: null, sold: false };
+        else delete work.printListing;
+        touched();
+        again();
+      }),
+      work.printListing && check("Print sold", work.printListing.sold, on => {
+        work.printListing.sold = on;
+        touched();
+      }),
       !shop && check("Featured", site.featured.includes(work.id), (on) => {
         site.featured = site.featured.filter((id) => id !== work.id);
         if (on) site.featured.push(work.id);
@@ -762,20 +868,22 @@ function editWork(work, shop = false) {
       }, false) }, "Replace image"),
       h("button", { class: "danger", disabled: !shop && isSplash, onclick: () => {
         if (shop) {
-          work.forSale = false;
+          if (shopFilter !== "prints") work.forSale = false;
+          if (shopFilter !== "originals") delete work.printListing;
           touched();
           editor.close();
           return;
         }
         if (isCover) delete catalog.covers[work.series];
         catalog.works = catalog.works.filter((w) => w !== work);
+        if (catalog.shopOrder) catalog.shopOrder = catalog.shopOrder.filter(id => id !== work.id);
         site.featured = site.featured.filter((id) => id !== work.id);
         touched();
         editor.close();
-      } }, shop ? "Remove from shop" : "Delete"),
+      } }, shop ? (shopFilter === "all" ? "Remove from shop" : shopFilter === "prints" ? "Remove print" : "Remove original") : "Delete"),
       h("span", { class: "spacer" }),
       h("button", { class: "primary", onclick: () => {
-        if (price.reportValidity()) editor.close();
+        if (price.reportValidity() && (!printPrice || printPrice.reportValidity())) editor.close();
       } }, "Done"),
     ),
   );

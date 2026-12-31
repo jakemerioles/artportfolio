@@ -71,6 +71,12 @@ body {
 }
 
 img { display: block; max-width: 100%; height: auto; }
+img, .work, .series-card {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 a { color: inherit; }
 h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
@@ -164,6 +170,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .grid-shop { --spaces: 3; }
 
 .work {
+  appearance: none; padding: 0; border: 0; border-radius: 0; text-align: inherit; cursor: pointer;
   /* Allow for subpixel rounding when the browser decides where to wrap. */
   flex: none; min-width: 0;
   width: calc((100% - var(--spaces) * var(--gap)) * var(--wide) - .05px);
@@ -314,7 +321,45 @@ button, input, textarea { font: inherit; color: inherit; }
 .js .series-heading { display: none; }
 .js .series[hidden] { display: none; }
 .series-wrap { position: relative; min-height: 50vh; }
-.series.leaving { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.series.leaving, .print-group.leaving { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+
+.print-groups { position: relative; }
+.print-tabs { display: none; }
+.js .print-tabs {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  width: min(23rem, calc(100% - 2 * var(--gutter)));
+  margin: 0 auto 1.6rem; padding: 4px;
+  background: var(--paper-deep); border: 1px solid var(--line); border-radius: 2rem;
+}
+.print-tabs button {
+  appearance: none; background: transparent; border: 0; cursor: pointer;
+  min-height: 44px; padding: .5rem .75rem; border-radius: inherit;
+  font-size: clamp(1rem, 2vw, 1.125rem); letter-spacing: .015em;
+  color: var(--muted); overflow-wrap: anywhere;
+  transition: color .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .print-tabs button:hover { color: var(--ink); }
+}
+.print-tabs button[aria-pressed=true] {
+  color: var(--paper); background: #453f37;
+  box-shadow: 0 2px 5px rgb(55 44 29 / 16%);
+}
+@supports selector(:has(*)) {
+  .print-tabs { position: relative; isolation: isolate; }
+  .print-tabs::before {
+    content: ""; position: absolute; inset: 4px; z-index: -1;
+    border-radius: inherit; background: #453f37;
+    box-shadow: 0 2px 5px rgb(55 44 29 / 16%);
+    transition: transform 260ms cubic-bezier(.4, 0, .2, 1);
+  }
+  .print-tabs:has(button + button)::before { width: calc(50% - 4px); }
+  .print-tabs:has(button + button[aria-pressed=true])::before { transform: translateX(100%); }
+  .print-tabs button[aria-pressed=true] { background: transparent; box-shadow: none; }
+}
+.print-tabs button:focus-visible { outline-offset: 2px; }
+.print-group h3 { margin: 1.5rem var(--gutter) 1rem; }
+.js .print-group h3 { display: none; }
 
 .shop-guide { margin: 0 var(--gutter) 2rem; }
 .shop-guide {

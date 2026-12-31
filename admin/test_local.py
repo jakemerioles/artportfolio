@@ -1,5 +1,6 @@
 """Exercise one-click publishing with a disposable local Git remote."""
 import base64
+from html import escape
 import json
 import tempfile
 import unittest
@@ -107,7 +108,7 @@ class PublishTest(unittest.TestCase):
         self.assertIn("Exchanges &amp; returns", pages["terms"])
         self.assertEqual(pages["prints_label"], "Art prints")
         for key in ("originals", "prints", "commissions"):
-            self.assertIn(shop[key]["Paused message"], pages[key])
+            self.assertIn(escape(shop[key]["Paused message"]), pages[key])
             self.assertNotIn("data-work=", pages[key])
             self.assertNotIn("mailto:", pages[key])
         build["site"]["shop"]["originals"]["enabled"] = True
@@ -116,6 +117,50 @@ class PublishTest(unittest.TestCase):
         self.assertNotIn("<strong>", build["page_shop"]()["prints"])
         self.assertEqual(build["page_shop"]()["commissions"].count('class="slot-open"'), 1)
         self.assertIn('data-work="' + original["id"] + '"', build["page_shop"]()["originals"])
+
+    def test_original_and_print_coexist(self):
+        import runpy
+        build = runpy.run_path(str(Path(__file__).resolve().parents[1] / "build.py"))
+        work = self.payload["catalog"]["works"][0]
+        work.update(forSale=True, isPrint=False, sold=True, price=250,
+                    printListing={"price": 25, "sold": False})
+        self.assertFalse(self.publish()["pending"])
+        build["works"][:] = self.ws.state()["catalog"]["works"]
+        original, variant = list(build["shop_listings"](build["works"][:1]))
+        self.assertEqual((original["sold"], original["price"]), (True, 250))
+        self.assertEqual((variant["sold"], variant["price"]), (False, 25))
+        shop = build["page_shop"]()
+        self.assertIn(f'data-work="{original["id"]}"', shop["originals"])
+        self.assertIn(f'data-work="{variant["id"]}"', shop["prints"])
+        original["forSale"] = False
+        self.assertEqual(list(build["shop_listings"]([original])), [variant])
+
+    def test_shop_order_is_independent(self):
+        import runpy
+        build = runpy.run_path(str(Path(__file__).resolve().parents[1] / "build.py"))
+        catalog = self.payload["catalog"]
+        items = catalog["works"][:6]
+        for i, work in enumerate(items):
+            work.pop("printListing", None)
+            work.update(forSale=True, isPrint=i >= 2, medium="Digital" if i >= 4 else "Oil")
+        catalog["shopOrder"] = [w["id"] for w in reversed(items)]
+        self.assertFalse(self.publish()["pending"])
+        saved = self.ws.state()["catalog"]
+        self.assertEqual(saved["shopOrder"], catalog["shopOrder"])
+        self.assertEqual([w["id"] for w in saved["works"]], [w["id"] for w in build["works"]])
+        build["works"][:] = saved["works"]
+        gallery, home = build["page_gallery"](), build["page_home"]()
+        build["catalog"].update(saved)
+        shop = build["page_shop"]()
+        for offset, key in [(0, "originals"), (2, "prints"), (4, "prints")]:
+            first, second = items[offset:offset+2]
+            self.assertLess(shop[key].index(f'data-work="{second["id"]}"'),
+                            shop[key].index(f'data-work="{first["id"]}"'))
+        self.assertEqual(build["page_gallery"](), gallery)
+        self.assertEqual(build["page_home"](), home)
+        for invalid in [["unknown-work-id"], [items[0]["id"]] * 2]:
+            with self.assertRaisesRegex(server.Invalid, "shop order"):
+                server.clean_catalog({**catalog, "shopOrder": invalid}, None)
 
     def test_batch_sale_preserves_gallery_and_covers(self):
         import runpy

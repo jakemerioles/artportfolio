@@ -6,6 +6,23 @@ document.documentElement.classList.add("js");
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+// Delegate to cover lightbox images inserted after page load.
+function guardImage(event) {
+  if (event.target.closest("img, .work, .series-card")) event.preventDefault();
+}
+document.addEventListener("contextmenu", guardImage);
+document.addEventListener("dragstart", guardImage);
+document.addEventListener("copy", event => {
+  if (!event.clipboardData || event.target.closest("input, textarea, [contenteditable]")) return;
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed) return;
+  // A selection spanning a page can include images in the HTML clipboard flavor.
+  if ($$("img").some(img => selection.containsNode(img, true))) {
+    event.clipboardData.setData("text/plain", selection.toString());
+    event.preventDefault();
+  }
+});
+
 /* ---- mobile menu ---- */
 const toggle = $(".nav-toggle");
 const nav = $(".site-nav");
@@ -54,6 +71,7 @@ function preload(src) {
 }
 
 function loadRow(section, priority) {
+  if (section.id === "prints") section = $(".print-group:not([hidden], .leaving)", section) || section;
   const count = narrow.matches ? 2 : $(".grid-shop", section) ? 4 : 3;
   const row = $$(".work img", section).slice(0, count);
   for (const img of row) {
@@ -83,29 +101,17 @@ if (canPreload) {
   }
 }
 
-/* ---- gallery and shop: one section at a time ---- */
-const tabs = $$(".tabs a");
-if (tabs.length) {
-  const sections = $$(".series");
+/* Each group owns its animation so nested print tabs leave the guide in place. */
+function panelSwitcher(sections) {
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   let activeSection;
   let finishFade;
-  const pick = () => {
-    const hash = decodeURIComponent(location.hash.slice(1));
-    const aliases = { digital: "digital-paintings", "digital-portraits": "digital-paintings", mural: "murals" };
-    const wanted = aliases[hash] || hash;
-    const name = sections.some((s) => s.id === wanted) ? wanted : sections[0].id;
-    if (activeSection?.id === name) return;
-    const next = document.getElementById(name);
+  return next => {
+    if (next === activeSection) return;
     finishFade?.();
     const previous = activeSection;
     activeSection = next;
-    loadRow(next, "high");
-    tabs.forEach((a) => {
-      const active = a.dataset.series === name;
-      a.classList.toggle("is-active", active);
-      a.setAttribute("aria-current", active ? "location" : "false");
-    });
+    if (!next.classList.contains("print-group") || previous) loadRow(next, "high");
     // Fade only the panels. Navigation stays live even during rapid clicks.
     if (!previous || !motion.matches || !next.animate) {
       sections.forEach(section => { section.hidden = section !== next; });
@@ -128,6 +134,41 @@ if (tabs.length) {
     };
     outgoing.onfinish = finishFade;
   };
+}
+
+const printTabs = $$(".print-tabs button");
+if (printTabs.length) {
+  const groups = $$(".print-group");
+  const showGroup = panelSwitcher(groups);
+  function choose(button) {
+    for (const tab of printTabs) tab.setAttribute("aria-pressed", String(tab === button));
+    showGroup(document.getElementById(button.getAttribute("aria-controls")));
+  }
+  function toggleCategory() {
+    const next = printTabs.find(tab => tab.getAttribute("aria-pressed") === "false");
+    if (next) choose(next);
+  }
+  for (const button of printTabs) button.addEventListener("click", toggleCategory);
+  choose(printTabs[0]);
+}
+
+/* ---- gallery and shop: one section at a time ---- */
+const tabs = $$(".tabs a");
+if (tabs.length) {
+  const sections = $$(".series");
+  const showSection = panelSwitcher(sections);
+  const pick = () => {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const aliases = { digital: "digital-paintings", "digital-portraits": "digital-paintings", mural: "murals" };
+    const wanted = aliases[hash] || hash;
+    const name = sections.some((s) => s.id === wanted) ? wanted : sections[0].id;
+    showSection(document.getElementById(name));
+    tabs.forEach((a) => {
+      const active = a.dataset.series === name;
+      a.classList.toggle("is-active", active);
+      a.setAttribute("aria-current", active ? "location" : "false");
+    });
+  };
   tabs.forEach((a) => a.addEventListener("click", (event) => {
     event.preventDefault();
     history.replaceState(null, "", a.getAttribute("href"));
@@ -138,7 +179,7 @@ if (tabs.length) {
 
   // After the visible row, warm one hidden series at a time, never the full catalog.
   if (canPreload) window.addEventListener("load", async () => {
-    for (const section of sections) {
+    for (const section of [...sections, ...$$(".print-group")]) {
       if (!section.hidden || document.hidden) continue;
       await loadRow(section, "low");
     }
@@ -242,13 +283,12 @@ if (dialog && dataEl && $(".work") && typeof dialog.showModal === "function") {
   const step = (n) => { index = (index + n + order.length) % order.length; draw(); };
 
   document.addEventListener("click", (event) => {
-    const tile = event.target.closest("a.work[data-work]");
+    const tile = event.target.closest(".work[data-work]");
     if (!tile || !works[tile.dataset.work]) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     // step through the paintings visible alongside the one that was clicked
     const group = tile.closest(".grid");
-    order = $$("a.work[data-work]", group).map((a) => a.dataset.work);
+    order = $$(".work[data-work]", group).map((a) => a.dataset.work);
     index = order.indexOf(tile.dataset.work);
     draw();
     dialog.showModal();

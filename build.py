@@ -94,9 +94,9 @@ def tile(w, shop, wide, narrow):
         label = "sold-label" if w.get("sold") else "original-price"
         photo = f'<span class="shop-photo">{photo}<span class="{label}">{e(price(w))}</span></span>'
     return (
-        f'<a class="work" href="assets/img/works/{w["image"]}" data-work="{w["id"]}" '
+        f'<button type="button" class="work" aria-haspopup="dialog" data-work="{w["id"]}" '
         f'style="--wide:{wide:.9f};--narrow:{narrow:.9f}">{photo}'
-        f'{caption}</a>'
+        f'{caption}</button>'
     )
 
 
@@ -273,6 +273,40 @@ def shop_guide(kind, info):
     return guide(details + payment)
 
 
+def print_categories(group):
+    categories = {"oil": [], "digital": []}
+    for work in group:
+        digital = work["series"] == "Digital Paintings" or "digital" in work["medium"].lower()
+        categories["digital" if digital else "oil"].append(work)
+
+    buttons, panels = [], []
+    for key, title in (("oil", "Oil Paintings"), ("digital", "Digital Work")):
+        if not categories[key]:
+            continue
+        label = shop_label(title)
+        buttons.append(f'<button type="button" aria-controls="prints-{key}">{label}</button>')
+        panels.append(f'<section class="print-group" id="prints-{key}">'
+                      f'<h3>{label}</h3>{painting_grid(categories[key], shop=True)}</section>')
+    controls = '<div class="print-tabs" role="group" aria-label="Print categories">' + "".join(buttons) + '</div>'
+    return controls + '<div class="print-groups">' + "".join(panels) + '</div>'
+
+
+def shop_order(items):
+    """Unranked listings follow the manually arranged ones in gallery order."""
+    rank = {wid: index for index, wid in enumerate(catalog.get("shopOrder", []))}
+    return sorted(items, key=lambda w: rank.get(w["id"], len(rank)))
+
+
+def shop_listings(gallery):
+    """A painting can have an original and a separately priced print."""
+    for w in gallery:
+        if w["forSale"]:
+            yield w
+        if "printListing" in w:
+            yield {**w, **w["printListing"], "isPrint": True, "forSale": True,
+                   "id": "print:" + w["id"]}
+
+
 def page_shop():
     def section(kind):
         info = site["shop"][kind]
@@ -280,13 +314,13 @@ def page_shop():
         if kind not in ("originals", "prints") or not info["enabled"]:
             return guide
         prints = kind == "prints"
-        group = [w for w in works if w["series"] in series_names
-                 and w.get("forSale") and w.get("isPrint", False) == prints]
+        group = [w for w in shop_listings(shop_order(works)) if w["series"] in series_names
+                 and w.get("isPrint", False) == prints]
         if not group:
             if prints:
                 return guide
             return guide + '<p class="empty">' + shop_label("No originals") + '</p>'
-        return guide + painting_grid(group, shop=True)
+        return guide + (print_categories(group) if prints else painting_grid(group, shop=True))
 
     kinds = ("originals", "prints", "commissions", "terms")
     labels = {kind + "_label": shop_label(kind.title()) for kind in ("shop", *kinds)}
@@ -343,7 +377,23 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir()
-    shutil.copytree(SRC / "assets", DIST / "assets")
+    # Keep retired uploads out of the public web root.
+    assets = SRC / "assets"
+    images = assets / "img"
+    public = {images / site["portrait"]["image"], images / "works" / site["hero"]["image"]}
+    public.update(images / "journal" / j["image"] for j in site["journal"])
+    for work in works:
+        if work["series"] in series_names:
+            public.add(images / "works" / work["image"])
+            public.add(images / "works" / work["image"].replace(".jpg", "-sm.jpg"))
+
+    def unused(folder, names):
+        path = Path(folder)
+        if not path.is_relative_to(images):
+            return []
+        return [name for name in names if path / name not in public and not (path / name).is_dir()]
+
+    shutil.copytree(assets, DIST / "assets", ignore=unused)
     render_pages()
 
 
@@ -377,7 +427,7 @@ def page_work_data(filename, gallery):
     if filename not in ("gallery.html", "shop.html", "contact.html"):
         return ""
     data = {}
-    for w in gallery:
+    for w in (gallery if filename == "gallery.html" else shop_listings(gallery)):
         if filename != "gallery.html" and not listed(w):
             continue
         item = {k: w[k] for k in ("title", "series", "image")}
@@ -402,7 +452,7 @@ def page_images(gallery):
         "index.html": ["works/" + site["hero"]["image"]],
         "artist.html": [site["portrait"]["image"]],
         "photodump.html": ["journal/" + j["image"] for j in site["journal"][:2]],
-        "shop.html": row([w for w in gallery if listed(w) and not w.get("isPrint")], 4),
+        "shop.html": row(shop_order(w for w in gallery if listed(w) and not w.get("isPrint")), 4),
     }
     for series in series_names:
         key = "gallery.html#" + slug(series)
