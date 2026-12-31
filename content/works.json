@@ -15,7 +15,157 @@
     "Other": "blossoms",
     "Murals": "food-illustrations"
   },
+  "shopOrder": [
+    "golden-gate",
+    "evening-arch",
+    "tower-study-i",
+    "tower-study-ii",
+    "hillside",
+    "colonnade",
+    "sather-gate-noon",
+    "stair-and-arch",
+    "dsc-4222",
+    "last-light",
+    "the-campanile",
+    "campus-gateway",
+    "across-the-lawn",
+    "afternoon-street",
+    "green-canopy",
+    "blue-night",
+    "the-view-downhill",
+    "open-field",
+    "palms",
+    "clouds-at-night",
+    "across-the-street",
+    "the-winding-path",
+    "tree-shadows",
+    "sunlit-wall",
+    "intersection",
+    "in-the-shade",
+    "across-the-bay",
+    "campus-tower",
+    "library-doors",
+    "blue-grove",
+    "forest-path",
+    "glass-walls",
+    "concrete-stairs",
+    "chapel",
+    "tower-in-evening-light",
+    "the-facade",
+    "across-the-green",
+    "tree-trunks",
+    "harbor",
+    "red-roof",
+    "campus-view",
+    "pine-shadows",
+    "library-in-blue",
+    "interior",
+    "the-descent",
+    "blue-shadows",
+    "twilight",
+    "tree-lined-street",
+    "through-the-window",
+    "down-the-avenue",
+    "blue-windows",
+    "campanile-and-clouds",
+    "a-break-in-the-trees",
+    "beyond-the-foliage",
+    "under-the-overhang",
+    "sather-gate-at-dusk",
+    "bridge-in-the-mist",
+    "white-columns",
+    "distant-hills",
+    "tower-and-hills",
+    "coastline",
+    "mountain-road",
+    "moonlight",
+    "stars-over-pines",
+    "after-sunset",
+    "wildflowers",
+    "autumn-light",
+    "behind-the-trees",
+    "passageway",
+    "purple-grove",
+    "pink-and-teal",
+    "color-blocks",
+    "aquarium",
+    "bonfire",
+    "golden-clouds",
+    "system-error",
+    "wanderer",
+    "en-guarde",
+    "sunset-field",
+    "alleyway",
+    "red-flowers",
+    "city-lights",
+    "northern-lights",
+    "portal",
+    "emerald-light",
+    "mountain-stream",
+    "lake-at-dusk",
+    "waterfall",
+    "crescent",
+    "power-lines",
+    "shoreline",
+    "flight",
+    "sunlit-tree",
+    "phoenix",
+    "open-sky",
+    "radiance",
+    "stargazing",
+    "below-the-surface",
+    "horizon",
+    "above-the-clouds",
+    "lanterns",
+    "daisies",
+    "the-drive",
+    "the-marsh",
+    "neon-city",
+    "the-giant",
+    "pink-sky",
+    "beacons",
+    "starlight",
+    "glass-forest",
+    "red-sunset",
+    "palm-trees",
+    "offshore",
+    "lightning",
+    "attachment",
+    "playlist",
+    "gwen",
+    "miles",
+    "forest-light",
+    "underwater",
+    "cloud-towers",
+    "city-at-sunset",
+    "evening-rooftops",
+    "golden-figure",
+    "blue-lightning",
+    "moonrise",
+    "cloud-study",
+    "night-skyline",
+    "longing",
+    "blossoms"
+  ],
   "works": [
+    {
+      "id": "dsc-4222",
+      "title": "Trees Near Sather Gate",
+      "series": "Landscapes",
+      "year": 2026,
+      "medium": "Oil on canvas panel",
+      "size": "16\" x 20\"",
+      "forSale": true,
+      "sold": false,
+      "price": 310,
+      "image": "dsc-4222-myavu7ch.jpg",
+      "width": 1800,
+      "height": 1429,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
+    },
     {
       "id": "golden-gate",
       "title": "Golden Gate Bridge, Sunset",
@@ -54,12 +204,15 @@
       "medium": "Oil on canvas panel",
       "size": "12\" x 16\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 230,
       "image": "tower-study-i.jpg",
       "width": 1553,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "tower-study-ii",
@@ -69,12 +222,15 @@
       "medium": "Oil on canvas panel",
       "size": "8\" x 10\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 180,
       "image": "tower-study-ii.jpg",
       "width": 1598,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "hillside",
@@ -84,12 +240,15 @@
       "medium": "Oil on canvas panel",
       "size": "12\" x 16\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 250,
       "image": "hillside-my7544cx0.jpg",
       "width": 1800,
-      "height": 1336
+      "height": 1336,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "colonnade",
@@ -99,12 +258,15 @@
       "medium": "Oil on canvas panel",
       "size": "16\" x 20\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 310,
       "image": "colonnade.jpg",
       "width": 2000,
-      "height": 1599
+      "height": 1599,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "sather-gate-noon",
@@ -458,12 +620,15 @@
       "medium": "Oil on canvas panel",
       "size": "12\" x 16\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 210,
       "image": "blue-grove.jpg",
       "width": 1572,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "forest-path",
@@ -473,12 +638,15 @@
       "medium": "Oil on canvas panel",
       "size": "11\" x 14\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 210,
       "image": "forest-path.jpg",
       "width": 1575,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "glass-walls",
@@ -488,12 +656,15 @@
       "medium": "Oil on canvas panel",
       "size": "11\" x 14\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 280,
       "image": "glass-walls.jpg",
       "width": 1574,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "concrete-stairs",
@@ -503,12 +674,15 @@
       "medium": "Oil on canvas panel",
       "size": "12\" x 16\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 280,
       "image": "concrete-stairs.jpg",
       "width": 1490,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "chapel",
@@ -518,12 +692,15 @@
       "medium": "Oil on canvas panel",
       "size": "16\" x 20\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 280,
       "image": "chapel.jpg",
       "width": 2000,
-      "height": 1590
+      "height": 1590,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "tower-in-evening-light",
@@ -533,12 +710,15 @@
       "medium": "Oil on canvas panel",
       "size": "8\" x 10\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 130,
       "image": "tower-in-evening-light.jpg",
       "width": 1601,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "the-facade",
@@ -548,12 +728,15 @@
       "medium": "Oil on canvas panel",
       "size": "8\" x 10\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 180,
       "image": "the-facade-my7587o20.jpg",
       "width": 1800,
-      "height": 1441
+      "height": 1441,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "across-the-green",
@@ -563,12 +746,15 @@
       "medium": "Oil on canvas panel",
       "size": "12\" x 16\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 280,
       "image": "across-the-green.jpg",
       "width": 2000,
-      "height": 1555
+      "height": 1555,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "tree-trunks",
@@ -578,12 +764,15 @@
       "medium": "Oil on canvas panel",
       "size": "11\" x 14\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 210,
       "image": "tree-trunks.jpg",
       "width": 1567,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "harbor",
@@ -593,12 +782,15 @@
       "medium": "Oil on canvas panel",
       "size": "11\" x 14\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 210,
       "image": "harbor-my758dml0.jpg",
       "width": 1800,
-      "height": 1408
+      "height": 1408,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "red-roof",
@@ -608,12 +800,15 @@
       "medium": "Oil on canvas panel",
       "size": "11\" x 14\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 180,
       "image": "red-roof.jpg",
       "width": 2000,
-      "height": 1552
+      "height": 1552,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "campus-view",
@@ -623,12 +818,15 @@
       "medium": "Oil on canvas panel",
       "size": "11\" x 14\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 190,
       "image": "campus-view.jpg",
       "width": 2000,
-      "height": 1549
+      "height": 1549,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "pine-shadows",
@@ -638,12 +836,15 @@
       "medium": "Oil on canvas panel",
       "size": "16\" x 20\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 320,
       "image": "pine-shadows.jpg",
       "width": 1582,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "library-in-blue",
@@ -653,12 +854,15 @@
       "medium": "Oil on canvas panel",
       "size": "16\" x 20\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 310,
       "image": "library-in-blue.jpg",
       "width": 2000,
-      "height": 1606
+      "height": 1606,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "interior",
@@ -668,12 +872,15 @@
       "medium": "Oil on canvas panel",
       "size": "16\" x 20\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 330,
       "image": "interior.jpg",
       "width": 2000,
-      "height": 1583
+      "height": 1583,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "the-descent",
@@ -683,12 +890,15 @@
       "medium": "Oil on canvas panel",
       "size": "16\" x 20\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 330,
       "image": "the-descent-my758mt50.jpg",
       "width": 1441,
-      "height": 1800
+      "height": 1800,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "blue-shadows",
@@ -698,12 +908,15 @@
       "medium": "Oil on canvas panel",
       "size": "16\" x 20\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 330,
       "image": "blue-shadows.jpg",
       "width": 1598,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "twilight",
@@ -713,12 +926,15 @@
       "medium": "Oil on canvas panel",
       "size": "16\" x 20\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 320,
       "image": "twilight-my75ppz40.jpg",
       "width": 1800,
-      "height": 1437
+      "height": 1437,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "tree-lined-street",
@@ -728,12 +944,15 @@
       "medium": "Oil on canvas panel",
       "size": "12\" x 16\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 270,
       "image": "tree-lined-street-my75aaf30.jpg",
       "width": 1800,
-      "height": 1328
+      "height": 1328,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "through-the-window",
@@ -743,12 +962,15 @@
       "medium": "Oil on canvas panel",
       "size": "12\" x 16\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 270,
       "image": "through-the-window-my75agur0.jpg",
       "width": 1331,
-      "height": 1800
+      "height": 1800,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "down-the-avenue",
@@ -1223,12 +1445,15 @@
       "medium": "Oil on canvas panel",
       "size": "8\" x 10\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 160,
       "image": "autumn-light.jpg",
       "width": 2000,
-      "height": 1587
+      "height": 1587,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "behind-the-trees",
@@ -1238,12 +1463,15 @@
       "medium": "Oil on canvas panel",
       "size": "12\" x 16\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 290,
       "image": "behind-the-trees.jpg",
       "width": 1471,
-      "height": 2000
+      "height": 2000,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "passageway",
@@ -1463,12 +1691,15 @@
       "medium": "Oil on canvas panel",
       "size": "8\" x 10\"",
       "forSale": true,
-      "printListing": {"price": null, "sold": false},
       "sold": false,
       "price": 160,
       "image": "purple-grove.jpg",
       "width": 2000,
-      "height": 1585
+      "height": 1585,
+      "printListing": {
+        "price": null,
+        "sold": false
+      }
     },
     {
       "id": "pink-and-teal",
